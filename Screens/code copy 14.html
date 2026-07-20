@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "error": "#ba1a1a",
+                    "secondary-fixed-dim": "#82d1ed",
+                    "surface-container-low": "#f6f3f2",
+                    "secondary": "#00677e",
+                    "on-secondary-fixed": "#001f28",
+                    "on-error": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "surface-container-high": "#eae8e7",
+                    "inverse-surface": "#303030",
+                    "surface": "#fbf9f8",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary-fixed-variant": "#633f00",
+                    "tertiary-fixed-dim": "#ffb956",
+                    "surface-container-highest": "#e4e2e1",
+                    "on-tertiary-container": "#643f00",
+                    "tertiary-container": "#f0a739",
+                    "primary-fixed": "#acecff",
+                    "error-container": "#ffdad6",
+                    "on-primary-container": "#004e5d",
+                    "on-secondary-fixed-variant": "#004e60",
+                    "surface-container": "#f0eded",
+                    "on-primary-fixed": "#001f26",
+                    "surface-dim": "#dcd9d9",
+                    "on-tertiary-fixed": "#2a1800",
+                    "on-error-container": "#93000a",
+                    "primary-container": "#5fc3dc",
+                    "secondary-container": "#93e2fe",
+                    "on-secondary-container": "#00667d",
+                    "on-primary": "#ffffff",
+                    "inverse-on-surface": "#f3f0f0",
+                    "tertiary": "#835400",
+                    "surface-tint": "#00687a",
+                    "surface-bright": "#fbf9f8",
+                    "primary": "#00687a",
+                    "on-surface-variant": "#3e484c",
+                    "on-secondary": "#ffffff",
+                    "on-background": "#1b1c1c",
+                    "inverse-primary": "#71d4ed",
+                    "background": "#fbf9f8",
+                    "primary-fixed-dim": "#71d4ed",
+                    "tertiary-fixed": "#ffddb5",
+                    "secondary-fixed": "#b5ebff",
+                    "on-primary-fixed-variant": "#004e5c",
+                    "outline-variant": "#bdc8cc",
+                    "on-surface": "#1b1c1c",
+                    "surface-variant": "#e4e2e1",
+                    "outline": "#6e797c"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "sm": "8px",
+                    "xl": "32px",
+                    "md": "16px",
+                    "xs": "4px",
+                    "lg": "24px",
+                    "unit": "4px",
+                    "margin-mobile": "16px",
+                    "gutter-mobile": "12px"
+            },
+            "fontFamily": {
+                    "data-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "h1": ["Hanken Grotesk"],
+                    "h3": ["Hanken Grotesk"],
+                    "h2": ["Hanken Grotesk"],
+                    "data-md": ["Inter"],
+                    "label-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "data-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "h1": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "h3": ["18px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+                    "h2": ["22px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "data-md": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        .pull-to-refresh-container {
+            transition: transform 0.2s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col font-body-md overflow-hidden">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface flex items-center justify-between px-margin-mobile h-14 w-full">
+<div class="flex items-center gap-4">
+<button class="active:scale-95 transition-transform duration-150 text-primary">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="font-h2 text-h2 text-primary">Activity</h1>
+</div>
+<button class="active:scale-95 transition-transform duration-150 text-primary">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</header>
+<main class="flex-1 mt-14 mb-20 overflow-y-auto hide-scrollbar pull-to-refresh-container relative" id="scroll-container">
+<!-- Pull to Refresh Indicator (Hidden initially) -->
+<div class="h-0 overflow-hidden flex items-center justify-center text-primary-container transition-all duration-300" id="refresh-indicator">
+<span class="material-symbols-outlined animate-spin">refresh</span>
+</div>
+<!-- Sticky Search & Filter -->
+<div class="sticky top-0 z-40 bg-surface/90 backdrop-blur-md px-margin-mobile py-sm flex flex-col gap-sm">
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full h-11 pl-10 pr-4 bg-surface-container-low rounded-xl border-none focus:ring-2 focus:ring-primary-container text-body-md transition-all" placeholder="Search transactions..." type="text"/>
+</div>
+<div class="flex gap-sm overflow-x-auto hide-scrollbar py-xs">
+<button class="flex items-center gap-xs px-md py-1.5 bg-primary text-on-primary rounded-full font-label-sm text-label-sm active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span>Filter</span>
+</button>
+<button class="px-md py-1.5 bg-surface-container-high text-on-surface-variant rounded-full font-label-sm text-label-sm hover:bg-surface-container-highest active:scale-95 transition-all">All</button>
+<button class="px-md py-1.5 bg-surface-container-high text-on-surface-variant rounded-full font-label-sm text-label-sm hover:bg-surface-container-highest active:scale-95 transition-all">Money In</button>
+<button class="px-md py-1.5 bg-surface-container-high text-on-surface-variant rounded-full font-label-sm text-label-sm hover:bg-surface-container-highest active:scale-95 transition-all">Money Out</button>
+</div>
+</div>
+<!-- Transaction List -->
+<div class="px-margin-mobile space-y-md mt-sm">
+<!-- Date Header -->
+<div class="pt-sm">
+<h3 class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Today</h3>
+</div>
+<!-- Transaction Card 1 -->
+<div class="bg-surface-container-lowest p-md rounded-xl border border-surface-variant/30 flex items-center gap-md active:scale-[0.98] transition-transform duration-200">
+<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined">restaurant</span>
+</div>
+<div class="flex-1 flex flex-col min-w-0">
+<div class="flex justify-between items-start">
+<span class="font-h3 text-h3 truncate">Blue Bottle Coffee</span>
+<span class="font-data-md text-data-md tabular-nums text-on-surface">-$12.50</span>
+</div>
+<div class="flex justify-between items-center mt-xs">
+<span class="font-body-md text-body-md text-on-surface-variant">2:45 PM • Food &amp; Drink</span>
+<span class="px-2 py-0.5 rounded-md bg-secondary-container/30 text-[10px] font-bold text-on-secondary-container uppercase tracking-tight">Completed</span>
+</div>
+</div>
+</div>
+<!-- Transaction Card 2 -->
+<div class="bg-surface-container-lowest p-md rounded-xl border border-surface-variant/30 flex items-center gap-md active:scale-[0.98] transition-transform duration-200">
+<div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined">payments</span>
+</div>
+<div class="flex-1 flex flex-col min-w-0">
+<div class="flex justify-between items-start">
+<span class="font-h3 text-h3 truncate">Salary Deposit</span>
+<span class="font-data-md text-data-md tabular-nums text-primary">+$4,250.00</span>
+</div>
+<div class="flex justify-between items-center mt-xs">
+<span class="font-body-md text-body-md text-on-surface-variant">9:12 AM • Income</span>
+<span class="px-2 py-0.5 rounded-md bg-primary-container/30 text-[10px] font-bold text-on-primary-container uppercase tracking-tight">Completed</span>
+</div>
+</div>
+</div>
+<!-- Date Header -->
+<div class="pt-lg">
+<h3 class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Yesterday</h3>
+</div>
+<!-- Transaction Card 3 -->
+<div class="bg-surface-container-lowest p-md rounded-xl border border-surface-variant/30 flex items-center gap-md active:scale-[0.98] transition-transform duration-200">
+<div class="w-12 h-12 rounded-full bg-tertiary-container/20 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined">electric_car</span>
+</div>
+<div class="flex-1 flex flex-col min-w-0">
+<div class="flex justify-between items-start">
+<span class="font-h3 text-h3 truncate">Tesla Charging</span>
+<span class="font-data-md text-data-md tabular-nums text-on-surface">-$24.88</span>
+</div>
+<div class="flex justify-between items-center mt-xs">
+<span class="font-body-md text-body-md text-on-surface-variant">11:30 PM • Transport</span>
+<span class="px-2 py-0.5 rounded-md bg-tertiary-container/30 text-[10px] font-bold text-on-tertiary-container uppercase tracking-tight">Pending</span>
+</div>
+</div>
+</div>
+<!-- Transaction Card 4 -->
+<div class="bg-surface-container-lowest p-md rounded-xl border border-surface-variant/30 flex items-center gap-md active:scale-[0.98] transition-transform duration-200">
+<div class="w-12 h-12 rounded-full bg-error-container/20 flex items-center justify-center text-error">
+<span class="material-symbols-outlined">shopping_bag</span>
+</div>
+<div class="flex-1 flex flex-col min-w-0">
+<div class="flex justify-between items-start">
+<span class="font-h3 text-h3 truncate">Amazon.com</span>
+<span class="font-data-md text-data-md tabular-nums text-on-surface">-$89.99</span>
+</div>
+<div class="flex justify-between items-center mt-xs">
+<span class="font-body-md text-body-md text-on-surface-variant">4:15 PM • Shopping</span>
+<span class="px-2 py-0.5 rounded-md bg-error-container/30 text-[10px] font-bold text-on-error-container uppercase tracking-tight">Failed</span>
+</div>
+</div>
+</div>
+<!-- Promo/Ad Card -->
+<div class="relative overflow-hidden rounded-xl h-40 group cursor-pointer active:scale-98 transition-all">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A sophisticated finance-themed lifestyle image showing a modern, minimalist cafe with soft teal lighting, high-end materials like marble and wood, creating an atmosphere of wealth and professional success. The image is clean, brightly lit, and uses a teal-heavy palette consistent with fintech branding." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBHQpZo_KjvAKBT0JcbZNgKlTre3dakFRoSMZVhs4nKeVlbwjaGZCXn4q39-YKb9R6kNrtIORlZLH8OxuMGqVk468z3R1Aqr1jcXktle9f9yJXiZDJ7E-6mA-XYUqe23KGH0OG0mTj2MWGLZTJA3TQbrJjri-B3mwrwq0XobNLFSh4O3Bj1_DRcWffjfyExtZ6-NPzp1EWQURRpmcRZW_rMYbKnJn1NX9LqxVwd-11LCLQIvPjyYFC31Q')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-md text-white">
+<p class="font-label-sm text-label-sm text-secondary-container">REWARDS PROGRAM</p>
+<h4 class="font-h3 text-h3 leading-tight">Get 5% back on all travel this month.</h4>
+</div>
+</div>
+<!-- Transaction Card 5 -->
+<div class="bg-surface-container-lowest p-md rounded-xl border border-surface-variant/30 flex items-center gap-md active:scale-[0.98] transition-transform duration-200">
+<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined">fitness_center</span>
+</div>
+<div class="flex-1 flex flex-col min-w-0">
+<div class="flex justify-between items-start">
+<span class="font-h3 text-h3 truncate">Equinox Fitness</span>
+<span class="font-data-md text-data-md tabular-nums text-on-surface">-$185.00</span>
+</div>
+<div class="flex justify-between items-center mt-xs">
+<span class="font-body-md text-body-md text-on-surface-variant">Oct 12 • Subscription</span>
+<span class="px-2 py-0.5 rounded-md bg-secondary-container/30 text-[10px] font-bold text-on-secondary-container uppercase tracking-tight">Completed</span>
+</div>
+</div>
+</div>
+</div>
+<div class="h-8"></div> <!-- Bottom Spacer -->
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 bg-surface flex justify-around items-center px-4 pb-4 pt-2 shadow-[0px_-2px_4px_rgba(0,0,0,0.04)] rounded-t-xl">
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-container-high transition-all active:scale-98">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 transition-all active:scale-98">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">receipt_long</span>
+<span class="font-label-sm text-label-sm">History</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-container-high transition-all active:scale-98">
+<span class="material-symbols-outlined">credit_card</span>
+<span class="font-label-sm text-label-sm">Cards</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 hover:bg-surface-container-high transition-all active:scale-98">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">Account</span>
+</button>
+</nav>
+<script>
+        // Simple Pull-to-Refresh Simulation
+        let startY = 0;
+        const container = document.getElementById('scroll-container');
+        const indicator = document.getElementById('refresh-indicator');
+        const threshold = 80;
+
+        container.addEventListener('touchstart', e => {
+            if (container.scrollTop === 0) {
+                startY = e.touches[0].pageY;
+            } else {
+                startY = 0;
+            }
+        });
+
+        container.addEventListener('touchmove', e => {
+            const currentY = e.touches[0].pageY;
+            const diff = currentY - startY;
+
+            if (diff > 0 && container.scrollTop === 0) {
+                const pullDistance = Math.min(diff * 0.4, 120);
+                container.style.transform = `translateY(${pullDistance}px)`;
+                indicator.style.height = `${pullDistance}px`;
+                indicator.style.opacity = pullDistance / threshold;
+            }
+        });
+
+        container.addEventListener('touchend', e => {
+            const currentY = e.changedTouches[0].pageY;
+            const diff = currentY - startY;
+
+            if (diff > threshold && container.scrollTop === 0) {
+                // Refresh Action
+                indicator.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span> <span class="ml-2 font-label-sm text-label-sm">Updating...</span>';
+                setTimeout(() => {
+                    resetPull();
+                }, 1500);
+            } else {
+                resetPull();
+            }
+        });
+
+        function resetPull() {
+            container.style.transform = 'translateY(0px)';
+            indicator.style.height = '0px';
+            indicator.style.opacity = '0';
+            setTimeout(() => {
+                indicator.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span>';
+            }, 300);
+        }
+
+        // Search Input Interaction
+        const searchInput = document.querySelector('input[type="text"]');
+        searchInput.addEventListener('focus', () => {
+            searchInput.parentElement.classList.add('ring-2', 'ring-primary-container');
+        });
+        searchInput.addEventListener('blur', () => {
+            searchInput.parentElement.classList.remove('ring-2', 'ring-primary-container');
+        });
+    </script>
+</body></html>

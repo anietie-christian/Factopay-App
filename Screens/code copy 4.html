@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>FactoPay - Identity Verification</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Load Tailwind Config -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-on-surface": "#f3f0f0",
+                    "on-surface": "#1b1c1c",
+                    "on-error-container": "#93000a",
+                    "outline-variant": "#bdc8cc",
+                    "on-primary-fixed-variant": "#004e5c",
+                    "secondary": "#00677e",
+                    "surface-tint": "#00687a",
+                    "on-tertiary-fixed": "#2a1800",
+                    "secondary-fixed-dim": "#82d1ed",
+                    "on-secondary-fixed-variant": "#004e60",
+                    "surface-container-high": "#eae8e7",
+                    "tertiary": "#835400",
+                    "error": "#ba1a1a",
+                    "on-surface-variant": "#3e484c",
+                    "inverse-surface": "#303030",
+                    "tertiary-fixed-dim": "#ffb956",
+                    "surface-dim": "#dcd9d9",
+                    "on-primary": "#ffffff",
+                    "on-primary-fixed": "#001f26",
+                    "background": "#fbf9f8",
+                    "primary-container": "#5fc3dc",
+                    "tertiary-container": "#f0a739",
+                    "surface-container": "#f0eded",
+                    "on-secondary-container": "#00667d",
+                    "surface": "#fbf9f8",
+                    "tertiary-fixed": "#ffddb5",
+                    "primary": "#00687a",
+                    "on-error": "#ffffff",
+                    "inverse-primary": "#71d4ed",
+                    "on-tertiary-fixed-variant": "#633f00",
+                    "surface-container-highest": "#e4e2e1",
+                    "on-tertiary-container": "#643f00",
+                    "secondary-fixed": "#b5ebff",
+                    "surface-variant": "#e4e2e1",
+                    "on-background": "#1b1c1c",
+                    "error-container": "#ffdad6",
+                    "on-secondary-fixed": "#001f28",
+                    "surface-bright": "#fbf9f8",
+                    "primary-fixed": "#acecff",
+                    "secondary-container": "#93e2fe",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "on-primary-container": "#004e5d",
+                    "primary-fixed-dim": "#71d4ed",
+                    "outline": "#6e797c",
+                    "surface-container-low": "#f6f3f2"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "md": "16px",
+                    "margin-mobile": "16px",
+                    "sm": "8px",
+                    "lg": "24px",
+                    "xs": "4px",
+                    "xl": "32px",
+                    "unit": "4px",
+                    "gutter-mobile": "12px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Inter"],
+                    "data-md": ["Inter"],
+                    "data-lg": ["Inter"],
+                    "h2": ["Hanken Grotesk"],
+                    "body-md": ["Inter"],
+                    "h3": ["Hanken Grotesk"],
+                    "label-sm": ["Inter"],
+                    "h1": ["Hanken Grotesk"]
+            },
+            "fontSize": {
+                    "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "data-md": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                    "data-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "h2": ["22px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "h3": ["18px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "h1": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #E4F6FA; /* Teal100 as per style guidance Level 0 */
+            -webkit-tap-highlight-color: transparent;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="antialiased text-on-surface font-body-md min-h-screen flex flex-col">
+<!-- Top App Bar -->
+<header class="bg-surface dark:bg-surface-dim text-primary dark:text-primary-fixed-dim flex justify-between items-center px-margin-mobile h-14 w-full z-50 fixed top-0">
+<div class="flex items-center gap-4">
+<button class="hover:opacity-80 transition-opacity active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="font-h2 text-h2">Identity</h1>
+</div>
+<button class="hover:opacity-80 transition-opacity active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+</header>
+<main class="flex-grow flex flex-col pt-20 px-margin-mobile pb-32">
+<!-- Hero Illustration & Content -->
+<div class="flex flex-col items-center text-center mb-xl">
+<div class="relative w-40 h-40 mb-lg flex items-center justify-center">
+<!-- Background decorative element -->
+<div class="absolute inset-0 bg-primary-container/20 rounded-full scale-125 animate-pulse"></div>
+<!-- Shield Illustration -->
+<div class="z-10 w-full h-full bg-surface-container-lowest rounded-full shadow-[0px_2px_8px_rgba(0,0,0,0.04)] flex items-center justify-center overflow-hidden border border-outline-variant/30">
+<div class="flex flex-col items-center">
+<span class="material-symbols-outlined text-primary" style="font-size: 64px; font-variation-settings: 'FILL' 1;">shield_person</span>
+</div>
+</div>
+</div>
+<h2 class="font-h1 text-h1 text-on-surface mb-sm">Verify Identity</h2>
+<p class="font-body-lg text-on-surface-variant max-w-[280px]">We need to verify your identity to protect your funds.</p>
+</div>
+<!-- Requirements List (Bento-lite Cards) -->
+<div class="space-y-md">
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-[0px_2px_4px_rgba(0,0,0,0.04)] flex items-center gap-md border border-outline-variant/20 hover:scale-[0.99] transition-transform">
+<div class="w-12 h-12 rounded-full bg-secondary-container/30 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary">badge</span>
+</div>
+<div class="flex-grow">
+<p class="font-h3 text-h3">Valid ID Document</p>
+<p class="font-body-md text-on-surface-variant">Passport, National ID or Driver's license</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-[0px_2px_4px_rgba(0,0,0,0.04)] flex items-center gap-md border border-outline-variant/20 hover:scale-[0.99] transition-transform">
+<div class="w-12 h-12 rounded-full bg-secondary-container/30 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary">face</span>
+</div>
+<div class="flex-grow">
+<p class="font-h3 text-h3">A Quick Selfie</p>
+<p class="font-body-md text-on-surface-variant">Take a photo of yourself in good lighting</p>
+</div>
+</div>
+</div>
+<!-- Meta Info -->
+<div class="mt-xl flex flex-col items-center justify-center gap-xs">
+<div class="flex items-center gap-sm px-md py-sm bg-tertiary-fixed/20 rounded-full border border-tertiary-container/30">
+<span class="material-symbols-outlined text-tertiary text-[18px]">timer</span>
+<span class="font-label-sm text-tertiary">Estimated time: 2 minutes</span>
+</div>
+<p class="font-label-sm text-outline mt-sm flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">lock</span> Secure end-to-end encryption
+            </p>
+</div>
+</main>
+<!-- Bottom Action Area -->
+<div class="fixed bottom-0 left-0 w-full p-margin-mobile bg-gradient-to-t from-background via-background to-transparent pt-8">
+<button class="w-full bg-primary text-on-primary py-4 rounded-full font-h3 shadow-lg active:scale-95 transition-all duration-200 flex items-center justify-center gap-md group" onclick="startVerification()">
+            Start verification
+            <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+<p class="text-center mt-md font-label-sm text-outline-variant">By continuing, you agree to our <a class="underline text-on-surface-variant" href="#">KYC Policy</a></p>
+</div>
+<!-- Micro-interaction Script -->
+<script>
+        function startVerification() {
+            const btn = event.currentTarget;
+            btn.innerHTML = `
+                <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Processing...
+            `;
+            setTimeout(() => {
+                // Mock redirect
+                window.location.reload();
+            }, 1500);
+        }
+
+        // Add intersection observer for reveal animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('opacity-100', 'translate-y-0');
+                    entry.target.classList.remove('opacity-0', 'translate-y-4');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.bg-surface-container-lowest').forEach(el => {
+            el.classList.add('opacity-0', 'translate-y-4', 'transition-all', 'duration-500');
+            observer.observe(el);
+        });
+    </script>
+</body></html>

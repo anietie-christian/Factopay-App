@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>FactoPay - Send Money</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Hanken+Grotesk:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-on-surface": "#f3f0f0",
+                    "on-surface": "#1b1c1c",
+                    "on-error-container": "#93000a",
+                    "outline-variant": "#bdc8cc",
+                    "on-primary-fixed-variant": "#004e5c",
+                    "secondary": "#00677e",
+                    "surface-tint": "#00687a",
+                    "on-tertiary-fixed": "#2a1800",
+                    "secondary-fixed-dim": "#82d1ed",
+                    "on-secondary-fixed-variant": "#004e60",
+                    "surface-container-high": "#eae8e7",
+                    "tertiary": "#835400",
+                    "error": "#ba1a1a",
+                    "on-surface-variant": "#3e484c",
+                    "inverse-surface": "#303030",
+                    "tertiary-fixed-dim": "#ffb956",
+                    "surface-dim": "#dcd9d9",
+                    "on-primary": "#ffffff",
+                    "on-primary-fixed": "#001f26",
+                    "background": "#fbf9f8",
+                    "primary-container": "#5fc3dc",
+                    "tertiary-container": "#f0a739",
+                    "surface-container": "#f0eded",
+                    "on-secondary-container": "#00667d",
+                    "surface": "#fbf9f8",
+                    "tertiary-fixed": "#ffddb5",
+                    "primary": "#00687a",
+                    "on-error": "#ffffff",
+                    "inverse-primary": "#71d4ed",
+                    "on-tertiary-fixed-variant": "#633f00",
+                    "surface-container-highest": "#e4e2e1",
+                    "on-tertiary-container": "#643f00",
+                    "secondary-fixed": "#b5ebff",
+                    "surface-variant": "#e4e2e1",
+                    "on-background": "#1b1c1c",
+                    "error-container": "#ffdad6",
+                    "on-secondary-fixed": "#001f28",
+                    "surface-bright": "#fbf9f8",
+                    "primary-fixed": "#acecff",
+                    "secondary-container": "#93e2fe",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "on-primary-container": "#004e5d",
+                    "primary-fixed-dim": "#71d4ed",
+                    "outline": "#6e797c",
+                    "surface-container-low": "#f6f3f2"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "md": "16px",
+                    "margin-mobile": "16px",
+                    "sm": "8px",
+                    "lg": "24px",
+                    "xs": "4px",
+                    "xl": "32px",
+                    "unit": "4px",
+                    "gutter-mobile": "12px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Inter"],
+                    "data-md": ["Inter"],
+                    "data-lg": ["Inter"],
+                    "h2": ["Hanken Grotesk"],
+                    "body-md": ["Inter"],
+                    "h3": ["Hanken Grotesk"],
+                    "label-sm": ["Inter"],
+                    "h1": ["Hanken Grotesk"]
+            },
+            "fontSize": {
+                    "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "data-md": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                    "data-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "h2": ["22px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "h3": ["18px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "h1": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .step-transition {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .timer-ring {
+            transition: stroke-dashoffset 1s linear;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md antialiased min-h-screen flex flex-col">
+<!-- Top App Bar -->
+<header class="bg-surface dark:bg-surface-dim flex justify-between items-center px-margin-mobile h-14 w-full z-50">
+<button class="text-primary dark:text-primary-fixed-dim hover:opacity-80 transition-opacity Active: scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="font-h2 text-h2 text-primary dark:text-primary-fixed-dim">Send Money</h1>
+<button class="text-primary dark:text-primary-fixed-dim hover:opacity-80 transition-opacity Active: scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</header>
+<main class="flex-grow px-margin-mobile pt-sm pb-xl">
+<!-- Progress Indicator -->
+<div class="mb-lg">
+<div class="flex justify-between items-end mb-xs">
+<span class="font-label-sm text-label-sm text-primary uppercase">Step 1 of 4</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Country & Amount</span>
+</div>
+<div class="h-1 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary step-transition" style="width: 25%"></div>
+</div>
+</div>
+<!-- Section 1: Country Selection -->
+<section class="mb-xl">
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-sm">Destination Country</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-md flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-outline">search</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline/20 rounded-xl py-3 pl-11 pr-md focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-body-md" placeholder="Search country..." type="text"/>
+</div>
+<!-- Horizontal Flag/Country List (Bento-lite pattern) -->
+<div class="mt-md grid grid-cols-3 gap-sm">
+<button class="flex flex-col items-center justify-center p-md bg-surface-container-lowest border-2 border-primary rounded-xl shadow-sm transition-transform active:scale-95">
+<div class="w-10 h-10 rounded-full overflow-hidden mb-xs border border-outline-variant">
+<img alt="EU Flag" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxNPEe2E_gNfsX-gIUAC22XSsl65hmJP3U3soAXuvzd3f5i_txPecOiFGYmJS_cWGlUbWkQfEI72BTxguoql-UQwjN8Ub6v2QzAraJXRwp8j2_e-iwCTI5_7AMXtkzNBq2H6ZOJot89551zSpoMgXLE8f4MT-wWoc0j0gUyP5mXo5i_tExX_vDJLTlndaAXkZWMPpCRoYyNmot2yLQbKRpltEF7wiRWpO4tAmJPvcZHiaT5xMp3tXqQA"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface">Europe</span>
+</button>
+<button class="flex flex-col items-center justify-center p-md bg-surface-container-lowest border border-outline/10 rounded-xl hover:border-outline-variant transition-all active:scale-95">
+<div class="w-10 h-10 rounded-full overflow-hidden mb-xs border border-outline-variant">
+<img alt="UK Flag" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFkCQtKGi61uljiFAzHmGtSa08K-fEJsd7eo8uHP63ZUTOy9MuDRu0whsdzq-f6gy1dFK78VohkrX4CNPcsewDPc0iCPNR2Iz9wnApsbIqbPYpfZKMZawx48GcTJRsBb3X-NWHO7Li-5WCwu20SCfGpsIXLhluWbX7Hc6TDg5ZG-904YuyhhZpXrbdE_1mYt0WVxKCV9Wj-QS483Ejha5Arq-75wwq81bgVwZipRRufQt0hYEzDjQ3CQ"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">UK</span>
+</button>
+<button class="flex flex-col items-center justify-center p-md bg-surface-container-lowest border border-outline/10 rounded-xl hover:border-outline-variant transition-all active:scale-95">
+<div class="w-10 h-10 rounded-full overflow-hidden mb-xs border border-outline-variant">
+<img alt="India Flag" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqxLvYD7_tIRvULfVBFA-Uyyb0_rLaxTRsQWS__cjCbhsz_q7TNYtsfUBh1fxPBn9HU-BHxieYk7HT9cKUbcpMLrePAm-o-8k3IrBlCFAT5HkKPvl-Pu48VP-FVdtzqc0C2z_4_t0RpQQ69jDD2516g2ITTmieernxinmQrpfRx31CJNeCJMHezD3Hv8XOSema21Y0YTNRbfEc_4b2fZLDtONKRNfLMeNwGm36tIB7pWptxdU5pp3PkQ"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">India</span>
+</button>
+</div>
+</section>
+<!-- Section 2: Amount & Conversion -->
+<section class="space-y-md">
+<!-- Amount Send -->
+<div class="bg-surface-container-lowest p-md rounded-xl border border-outline/10 shadow-sm">
+<div class="flex justify-between items-center mb-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase">You Send</label>
+<span class="font-label-sm text-label-sm text-secondary">Balance: $4,250.00</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="font-h1 text-h1 text-on-surface tabular-nums">$</span>
+<input class="w-full font-h1 text-h1 text-on-surface bg-transparent border-none p-0 focus:ring-0 tabular-nums" placeholder="0.00" type="number" value="1000"/>
+<div class="flex items-center gap-xs bg-surface-container px-sm py-xs rounded-full">
+<span class="font-label-sm text-label-sm">USD</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- FX Rate Lock Ticker -->
+<div class="flex items-center justify-center py-xs">
+<div class="bg-primary/5 px-md py-2 rounded-full border border-primary/10 flex items-center gap-sm">
+<div class="relative w-5 h-5">
+<svg class="w-full h-full" viewbox="0 0 36 36">
+<circle class="stroke-primary/20" cx="18" cy="18" fill="none" r="16" stroke-width="3"></circle>
+<circle class="stroke-primary timer-ring" cx="18" cy="18" fill="none" id="timer-ring" r="16" stroke-dasharray="100, 100" stroke-dashoffset="0" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+</div>
+<span class="font-data-md text-data-md text-primary font-bold tabular-nums">1 USD = 0.92 EUR</span>
+<span class="font-label-sm text-label-sm text-primary/60 w-6 tabular-nums" id="countdown">30s</span>
+</div>
+</div>
+<!-- Amount Receive -->
+<div class="bg-primary-container/10 p-md rounded-xl border border-primary/10 shadow-sm relative overflow-hidden">
+<div class="absolute top-0 right-0 p-1">
+<span class="material-symbols-outlined text-primary/20 text-4xl transform -rotate-12 translate-x-2 -translate-y-2">payments</span>
+</div>
+<div class="flex justify-between items-center mb-xs">
+<label class="font-label-sm text-label-sm text-primary uppercase">They Receive</label>
+</div>
+<div class="flex items-center gap-sm relative z-10">
+<span class="font-h1 text-h1 text-primary tabular-nums">€</span>
+<input class="w-full font-h1 text-h1 text-primary bg-transparent border-none p-0 focus:ring-0 tabular-nums" readonly="" type="number" value="920.00"/>
+<div class="flex items-center gap-xs bg-primary-container/30 px-sm py-xs rounded-full text-on-primary-container">
+<span class="font-label-sm text-label-sm">EUR</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</div>
+</div>
+</div>
+<div class="flex justify-between items-center px-sm mt-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-xs">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+                    Usually arrives in 5 minutes
+                </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Fee: $1.99</span>
+</div>
+</section>
+</main>
+<!-- Fixed Bottom CTA -->
+<div class="fixed bottom-0 left-0 w-full p-margin-mobile bg-surface/80 backdrop-blur-md">
+<button class="w-full bg-primary text-on-primary py-4 rounded-full font-h3 text-h3 shadow-lg active:scale-95 transition-transform">
+            Next
+        </button>
+</div>
+<script>
+        // Simple Countdown Timer & Ring Logic
+        let timeLeft = 30;
+        const countdownEl = document.getElementById('countdown');
+        const ringEl = document.getElementById('timer-ring');
+
+        function updateTimer() {
+            timeLeft--;
+            if (timeLeft < 0) {
+                timeLeft = 30; // Reset for demo purposes
+            }
+            
+            countdownEl.innerText = timeLeft + 's';
+            
+            // Calculate stroke-dashoffset (100 to 0)
+            const offset = 100 - ((timeLeft / 30) * 100);
+            ringEl.style.strokeDashoffset = offset;
+        }
+
+        setInterval(updateTimer, 1000);
+
+        // Simple currency calculation logic
+        const sendInput = document.querySelector('input[type="number"]:not([readonly])');
+        const receiveInput = document.querySelector('input[readonly]');
+        const rate = 0.92;
+
+        sendInput.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value) || 0;
+            receiveInput.value = (val * rate).toFixed(2);
+        });
+    </script>
+</body></html>

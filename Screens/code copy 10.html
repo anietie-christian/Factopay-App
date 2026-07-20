@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>FactoPay Rewards Marketplace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Hanken+Grotesk:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tier-line {
+            background: linear-gradient(90deg, #bdc8cc 0%, #00687a 100%);
+        }
+        .active-glow {
+            box-shadow: 0 0 15px rgba(240, 167, 57, 0.3);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#f3f0f0",
+                        "on-surface": "#1b1c1c",
+                        "on-error-container": "#93000a",
+                        "outline-variant": "#bdc8cc",
+                        "on-primary-fixed-variant": "#004e5c",
+                        "secondary": "#00677e",
+                        "surface-tint": "#00687a",
+                        "on-tertiary-fixed": "#2a1800",
+                        "secondary-fixed-dim": "#82d1ed",
+                        "on-secondary-fixed-variant": "#004e60",
+                        "surface-container-high": "#eae8e7",
+                        "tertiary": "#835400",
+                        "error": "#ba1a1a",
+                        "on-surface-variant": "#3e484c",
+                        "inverse-surface": "#303030",
+                        "tertiary-fixed-dim": "#ffb956",
+                        "surface-dim": "#dcd9d9",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed": "#001f26",
+                        "background": "#fbf9f8",
+                        "primary-container": "#5fc3dc",
+                        "tertiary-container": "#f0a739",
+                        "surface-container": "#f0eded",
+                        "on-secondary-container": "#00667d",
+                        "surface": "#fbf9f8",
+                        "tertiary-fixed": "#ffddb5",
+                        "primary": "#00687a",
+                        "on-error": "#ffffff",
+                        "inverse-primary": "#71d4ed",
+                        "on-tertiary-fixed-variant": "#633f00",
+                        "surface-container-highest": "#e4e2e1",
+                        "on-tertiary-container": "#643f00",
+                        "secondary-fixed": "#b5ebff",
+                        "surface-variant": "#e4e2e1",
+                        "on-background": "#1b1c1c",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed": "#001f28",
+                        "surface-bright": "#fbf9f8",
+                        "primary-fixed": "#acecff",
+                        "secondary-container": "#93e2fe",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "on-primary-container": "#004e5d",
+                        "primary-fixed-dim": "#71d4ed",
+                        "outline": "#6e797c",
+                        "surface-container-low": "#f6f3f2"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "md": "16px",
+                        "margin-mobile": "16px",
+                        "sm": "8px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "xl": "32px",
+                        "unit": "4px",
+                        "gutter-mobile": "12px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "data-md": ["Inter"],
+                        "data-lg": ["Inter"],
+                        "h2": ["Hanken Grotesk"],
+                        "body-md": ["Inter"],
+                        "h3": ["Hanken Grotesk"],
+                        "label-sm": ["Inter"],
+                        "h1": ["Hanken Grotesk"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400"}],
+                        "data-md": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                        "data-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "h2": ["22px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}],
+                        "h3": ["18px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                        "h1": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen pb-24">
+<!-- Top App Bar -->
+<header class="bg-surface dark:bg-surface-dim flex justify-between items-center px-margin-mobile h-14 w-full z-50 fixed top-0">
+<div class="flex items-center gap-2">
+<button class="hover:opacity-80 transition-opacity active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined text-primary">arrow_back</span>
+</button>
+<h1 class="font-h1 text-h1 text-primary dark:text-primary-fixed-dim">FactoPay</h1>
+</div>
+<button class="hover:opacity-80 transition-opacity active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined text-primary">notifications</span>
+</button>
+</header>
+<main class="mt-14 px-margin-mobile pt-lg">
+<!-- Balance Header -->
+<section class="mb-xl text-center">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest mb-xs">Available Rewards Balance</p>
+<h2 class="font-h1 text-[40px] text-tertiary-container font-extrabold leading-none">$120.00</h2>
+<div class="mt-sm flex justify-center items-center gap-xs">
+<span class="material-symbols-outlined text-tertiary-container text-[18px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="font-data-md text-data-md text-tertiary font-bold">Value Earned Today: +$12.50</span>
+</div>
+</section>
+<!-- Tier Ladder -->
+<section class="mb-xl bg-surface-container-lowest p-md rounded-xl shadow-sm border border-outline-variant/30 relative overflow-hidden">
+<div class="flex justify-between items-end mb-sm relative z-10">
+<div class="flex flex-col items-center gap-xs opacity-60">
+<span class="material-symbols-outlined text-outline">workspace_premium</span>
+<span class="font-label-sm text-label-sm">Bronze</span>
+</div>
+<div class="flex flex-col items-center gap-xs relative">
+<div class="absolute -top-6 bg-primary text-on-primary px-2 py-0.5 rounded-full font-label-sm text-[10px] uppercase">Active</div>
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">Silver</span>
+</div>
+<div class="flex flex-col items-center gap-xs opacity-60">
+<span class="material-symbols-outlined text-outline">workspace_premium</span>
+<span class="font-label-sm text-label-sm">Gold</span>
+</div>
+<div class="flex flex-col items-center gap-xs opacity-60">
+<span class="material-symbols-outlined text-outline text-amber-600">workspace_premium</span>
+<span class="font-label-sm text-label-sm">Platinum</span>
+</div>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full mt-2 relative overflow-hidden">
+<div class="absolute left-0 top-0 h-full w-[45%] bg-primary rounded-full transition-all duration-1000"></div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-sm text-center italic">$80.00 until Gold Tier</p>
+</section>
+<!-- Redemption Carousel -->
+<section class="mb-xl">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-h3 text-h3">Featured Redemptions</h3>
+<button class="text-primary font-label-sm text-label-sm hover:underline">View All</button>
+</div>
+<div class="flex gap-md overflow-x-auto pb-4 -mx-margin-mobile px-margin-mobile hide-scrollbar snap-x">
+<!-- Flight Credit -->
+<div class="min-w-[240px] bg-surface-container-lowest rounded-xl shadow-sm snap-start flex flex-col overflow-hidden border border-outline-variant/20 active:scale-[0.98] transition-transform">
+<div class="h-32 bg-cover bg-center relative" data-alt="A luxurious view from an airplane window during a soft pastel sunrise over a sea of fluffy clouds. The image captures a serene, high-end travel aesthetic with clean, professional composition and a sense of boundless freedom and financial luxury, perfectly fitting a modern corporate fintech UI." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCLmFs0GCQYeXjY3tWrxEtMcfNEUm7-xE74wsIymbF6qI9Ri65pT5tAQC3AiGdRRtbwbS6E6flv-LMxreQxltGyRAemIV75Gv14RLAup5cID5JLEH69bAlTHOcwTlLeqNI-txqBaGqii3NWHLK5bEFS4KZ86c0AqzeExjG8JzOp3zmMTduyKXejrcmWdXHQU3VIEQn4z-91lLtzvvHuRygHFThkFbcfMo68uDG6OYUhnkCw1SJMJIu3tw')">
+<div class="absolute top-2 right-2 bg-tertiary-container text-on-tertiary-container font-label-sm text-[10px] px-2 py-1 rounded-full font-bold">SALE</div>
+</div>
+<div class="p-md">
+<h4 class="font-h3 text-h3 mb-xs text-on-surface">Flight Credit</h4>
+<p class="font-body-md text-body-md text-on-surface-variant mb-md">$50.00 Voucher</p>
+<div class="flex justify-between items-center">
+<span class="font-data-lg text-data-lg text-tertiary-container">$45.00</span>
+<button class="bg-primary text-on-primary px-4 py-1.5 rounded-full font-label-sm text-label-sm hover:opacity-90 active:scale-95 transition-all">Redeem</button>
+</div>
+</div>
+</div>
+<!-- Amazon Gift Card -->
+<div class="min-w-[240px] bg-surface-container-lowest rounded-xl shadow-sm snap-start flex flex-col overflow-hidden border border-outline-variant/20 active:scale-[0.98] transition-transform">
+<div class="h-32 bg-cover bg-center" data-alt="A minimalist and sleek arrangement of cardboard packages with a professional warehouse or tech office background. The lighting is soft and neutral, emphasizing a modern retail and fulfillment aesthetic. The scene is organized and clean, reflecting the reliability and efficiency of a global e-commerce giant in a premium fintech setting." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuACc8C1XOHzSQkXxW-at_btZDFghZoNBLu4mW6jSLhhYsjIwhqYuOQt_5WUYcGN4FeZNGfWy1N66I35cd3dNaGlB-zIMSTjqRn4qQE-2tNtSvzQHs0_4FDb7gTAbZlRizM18SiIjox-zPIah5EW-wzLgq96I9zyso6w6-DAYtRqUwjisux-u3kjeZYdjzNqXFZw1L3gud1FktQzEJk07pDOz-5EysPkK1EX5BSiQh3MK1edAYk2M7XYZw')"></div>
+<div class="p-md">
+<h4 class="font-h3 text-h3 mb-xs text-on-surface">Amazon Gift Card</h4>
+<p class="font-body-md text-body-md text-on-surface-variant mb-md">$25.00 Digital Code</p>
+<div class="flex justify-between items-center">
+<span class="font-data-lg text-data-lg text-tertiary-container">$25.00</span>
+<button class="bg-primary text-on-primary px-4 py-1.5 rounded-full font-label-sm text-label-sm hover:opacity-90 active:scale-95 transition-all">Redeem</button>
+</div>
+</div>
+</div>
+<!-- Bill Pay -->
+<div class="min-w-[240px] bg-surface-container-lowest rounded-xl shadow-sm snap-start flex flex-col overflow-hidden border border-outline-variant/20 active:scale-[0.98] transition-transform">
+<div class="h-32 bg-cover bg-center" data-alt="A sophisticated home office setup with high-end tech equipment, a clean desk, and soft ambient lighting. The mood is calm and organized, suggesting effortless financial management and bill settlement. The aesthetic is corporate and modern, with a focus on productivity and reliable utility." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAcSAw4Ogf-GTt5QRJ2GFJRgHyT7gZ9rWDiQWQBEPZMxU4IdMN-7JYqVoAiX9_E9ShTSccdzL9xRhKVQaavasGP6vsddBbGHWxIsE5zbnV5mpwpmL9I0oLonAjlG6pjYZq1_iPnJ7u5XQybzNPeWTfcJOcaGneAWisIUqy4iivdvR2_QaXQw6xiNNNgSYtmh3dO9CWPOcZle0EXXSr-nvnuB-us-rQQEsOIvHvSDAV5eZ4rVx-P4CHIHg')"></div>
+<div class="p-md">
+<h4 class="font-h3 text-h3 mb-xs text-on-surface">Bill Pay</h4>
+<p class="font-body-md text-body-md text-on-surface-variant mb-md">$10.00 Utility Credit</p>
+<div class="flex justify-between items-center">
+<span class="font-data-lg text-data-lg text-tertiary-container">$10.00</span>
+<button class="bg-primary text-on-primary px-4 py-1.5 rounded-full font-label-sm text-label-sm hover:opacity-90 active:scale-95 transition-all">Redeem</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Grid Insights -->
+<section class="mb-lg">
+<h3 class="font-h3 text-h3 mb-md">Ways to Earn</h3>
+<div class="grid grid-cols-2 gap-md">
+<div class="bg-primary/5 p-md rounded-xl border border-primary/10 flex flex-col gap-sm">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">groups</span>
+<div>
+<h5 class="font-h3 text-[14px] text-on-surface">Refer Friends</h5>
+<p class="font-body-md text-[12px] text-on-surface-variant">Get $5.00 per invite</p>
+</div>
+</div>
+<div class="bg-tertiary-container/5 p-md rounded-xl border border-tertiary-container/20 flex flex-col gap-sm">
+<span class="material-symbols-outlined text-tertiary-container" style="font-variation-settings: 'FILL' 1;">receipt_long</span>
+<div>
+<h5 class="font-h3 text-[14px] text-on-surface">Pay Utilities</h5>
+<p class="font-body-md text-[12px] text-on-surface-variant">1% cashback on bills</p>
+</div>
+</div>
+<div class="col-span-2 bg-secondary-container/10 p-md rounded-xl border border-secondary/10 flex items-center justify-between">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 bg-secondary-container rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">rocket_launch</span>
+</div>
+<div>
+<h5 class="font-h3 text-[14px] text-on-surface">Weekly Challenge</h5>
+<p class="font-body-md text-[12px] text-on-surface-variant">Send 3 times for $2.00</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 pb-4 pt-2 bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant dark:border-outline shadow-sm">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-surface-variant active:scale-98 transition-all duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-surface-variant active:scale-98 transition-all duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-sm text-label-sm">History</span>
+</a>
+<div class="flex flex-col items-center justify-center -mt-8">
+<button class="bg-primary text-on-primary w-14 h-14 rounded-full shadow-lg flex items-center justify-center active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[32px]">add</span>
+</button>
+<span class="font-label-sm text-label-sm mt-1 text-on-surface-variant">Send</span>
+</div>
+<a class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed-dim font-bold hover:bg-surface-container-high dark:hover:bg-surface-variant active:scale-98 transition-all duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="font-label-sm text-label-sm">Rewards</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-surface-variant active:scale-98 transition-all duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+<script>
+        // Micro-interactions
+        document.querySelectorAll('button, a').forEach(elem => {
+            elem.addEventListener('click', (e) => {
+                // Haptic feedback simulation or ripple effect could go here
+            });
+        });
+        
+        // Simple carousel snap indicator logic could be added here if dots were present
+    </script>
+</body></html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>Check Details - FactoPay</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Hanken+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "surface-container-highest": "#e4e2e1",
+                "on-secondary-container": "#00667d",
+                "on-primary": "#ffffff",
+                "on-background": "#1b1c1c",
+                "surface-tint": "#00687a",
+                "secondary-container": "#93e2fe",
+                "surface-container-low": "#f6f3f2",
+                "primary-fixed": "#acecff",
+                "on-error-container": "#93000a",
+                "inverse-primary": "#71d4ed",
+                "error": "#ba1a1a",
+                "surface": "#fbf9f8",
+                "surface-bright": "#fbf9f8",
+                "on-secondary-fixed-variant": "#004e60",
+                "outline-variant": "#bdc8cc",
+                "on-secondary-fixed": "#001f28",
+                "on-tertiary": "#ffffff",
+                "on-surface": "#1b1c1c",
+                "on-primary-fixed": "#001f26",
+                "inverse-surface": "#303030",
+                "tertiary-container": "#f0a739",
+                "secondary-fixed-dim": "#82d1ed",
+                "on-surface-variant": "#3e484c",
+                "error-container": "#ffdad6",
+                "surface-container": "#f0eded",
+                "on-secondary": "#ffffff",
+                "on-error": "#ffffff",
+                "surface-container-lowest": "#ffffff",
+                "background": "#fbf9f8",
+                "on-primary-fixed-variant": "#004e5c",
+                "inverse-on-surface": "#f3f0f0",
+                "tertiary": "#835400",
+                "secondary": "#00677e",
+                "primary-container": "#5fc3dc",
+                "tertiary-fixed": "#ffddb5",
+                "secondary-fixed": "#b5ebff",
+                "on-tertiary-fixed": "#2a1800",
+                "surface-container-high": "#eae8e7",
+                "on-tertiary-container": "#643f00",
+                "outline": "#6e797c",
+                "surface-dim": "#dcd9d9",
+                "on-tertiary-fixed-variant": "#633f00",
+                "on-primary-container": "#004e5d",
+                "tertiary-fixed-dim": "#ffb956",
+                "surface-variant": "#e4e2e1",
+                "primary": "#00687a",
+                "primary-fixed-dim": "#71d4ed"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "xs": "4px",
+                "xl": "32px",
+                "sm": "8px",
+                "margin-mobile": "16px",
+                "lg": "24px",
+                "unit": "4px",
+                "md": "16px",
+                "gutter-mobile": "12px"
+            },
+            "fontFamily": {
+                "body-lg": ["Inter"],
+                "label-sm": ["Inter"],
+                "h3": ["Hanken Grotesk"],
+                "data-md": ["Inter"],
+                "data-lg": ["Inter"],
+                "h1": ["Hanken Grotesk"],
+                "body-md": ["Inter"],
+                "h2": ["Hanken Grotesk"]
+            },
+            "fontSize": {
+                "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400"}],
+                "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                "h3": ["18px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+                "data-md": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                "data-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                "h1": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}],
+                "h2": ["22px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #E4F6FA; /* Teal100 as per style guidance Level 0 */
+        }
+        .paper-card {
+            background-color: #FFFFFF;
+            box-shadow: 0px 0px 2px 0px rgba(0,0,0,0.04);
+            border: 1px solid rgba(107, 114, 128, 0.05);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="antialiased text-on-surface">
+<!-- Top App Bar -->
+<header class="w-full sticky top-0 z-50 bg-surface dark:bg-surface-dim flex items-center justify-between px-margin-mobile h-14">
+<div class="flex items-center gap-4">
+<button class="transition-transform active:scale-95 hover:opacity-80 flex items-center justify-center h-10 w-10">
+<span class="material-symbols-outlined text-primary">arrow_back</span>
+</button>
+<h1 class="font-h2 text-h2 text-on-surface">Check Details</h1>
+</div>
+<div class="w-10"></div> <!-- Spacer for balance -->
+</header>
+<main class="px-margin-mobile pt-sm pb-32 max-w-md mx-auto">
+<!-- Instructional Text -->
+<div class="py-lg">
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Please ensure all information is legible and matches your document exactly to avoid delays in your FactoPay account setup.
+            </p>
+</div>
+<!-- Document Thumbnails Section -->
+<section class="space-y-md mb-xl">
+<h3 class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Uploaded Documents</h3>
+<!-- Bento style grid for documents -->
+<div class="grid grid-cols-1 gap-md">
+<!-- Front Side -->
+<div class="paper-card rounded-xl overflow-hidden p-sm flex flex-col gap-sm">
+<div class="relative rounded-lg overflow-hidden aspect-[1.58/1] bg-surface-container">
+<img class="w-full h-full object-cover grayscale-[20%] opacity-90" data-alt="A professional high-resolution photo of a modern European identification card laying on a minimalist white textured surface. The card shows clear typography, security watermarks, and a passport-style portrait. The scene is lit with bright, soft directional light, creating a clean fintech aesthetic with subtle shadows. The color palette is composed of soft teals, whites, and greys, maintaining a premium professional feel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBb9Z7qPVY1uo2JcFlcoanteQzotfP_QQlt_K0_ZFSKCxI4q1tDD7iKBbEI5Dbp8-AvLc_jbFu5g3aGvixPbjwvKMpYXE3r2bCfBMoOpLZxyDU816cOTzRQIEH_zeD0wQ8kLczzK7zVwT3pIoVLpFksd3kSvdOT30r0KxvR7viUWpbpYpgEpWOmgWCq0trJgmyTpXXFL51GQdZPt3OAldLQct8MR4V9t5DZ43m1PDAhjoSeUVaz3slhQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+<div class="absolute bottom-sm left-sm bg-white/90 backdrop-blur-md px-2 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">verified</span>
+<span class="font-label-sm text-[10px] text-primary uppercase">Front Side</span>
+</div>
+</div>
+<div class="flex items-center justify-between px-xs">
+<span class="font-body-md text-body-md text-on-surface">ID_Front_Facto.jpg</span>
+<button class="flex items-center gap-1 text-primary hover:opacity-80 transition-opacity">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+<span class="font-label-sm text-label-sm">Edit</span>
+</button>
+</div>
+</div>
+<!-- Back Side -->
+<div class="paper-card rounded-xl overflow-hidden p-sm flex flex-col gap-sm">
+<div class="relative rounded-lg overflow-hidden aspect-[1.58/1] bg-surface-container">
+<img class="w-full h-full object-cover grayscale-[20%] opacity-90" data-alt="The reverse side of a modern secure identification document with a visible magnetic stripe and barcode. The document is photographed on a clean, white corporate desk. Soft daylight illuminates the scene from a side window, highlighting the fine print and holographic security features. The overall atmosphere is focused on security, trust, and clarity, consistent with a high-end financial application interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBayUsC5a8NkbZjWGIPvomthQY_RLiQ95qqh1dB5idabUT6uWtkKIE3u_zF1iaM9N1uYIGOxlIgpGrsgDlzeBNG5K4DmDmR_Iv7_zuSClKyUwz6zof5A4ryBU8DwvPS5hbl_Lt15ruXNX8SiwZ540hmT-odPvhnae6a8zWlfast2b5j2prmEGtrs7ZtAIqUpbc27RQJ3rIOQi-hr4_1DVJOXwEeE8h_OaiLC4T6DP6jVJ_LS1St1enj9g"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+<div class="absolute bottom-sm left-sm bg-white/90 backdrop-blur-md px-2 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">verified</span>
+<span class="font-label-sm text-[10px] text-primary uppercase">Back Side</span>
+</div>
+</div>
+<div class="flex items-center justify-between px-xs">
+<span class="font-body-md text-body-md text-on-surface">ID_Back_Facto.jpg</span>
+<button class="flex items-center gap-1 text-primary hover:opacity-80 transition-opacity">
+<span class="material-symbols-outlined text-[18px]">cached</span>
+<span class="font-label-sm text-label-sm">Replace</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Summary List -->
+<section class="space-y-md">
+<div class="flex items-center justify-between">
+<h3 class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Information Summary</h3>
+<button class="text-primary font-label-sm text-label-sm hover:underline">Edit Info</button>
+</div>
+<div class="paper-card rounded-xl overflow-hidden divide-y divide-surface-container">
+<div class="flex justify-between items-center p-md">
+<span class="font-body-md text-body-md text-on-surface-variant">Full Name</span>
+<span class="font-data-md text-data-md text-on-surface text-right">Alexander Bennett</span>
+</div>
+<div class="flex justify-between items-center p-md">
+<span class="font-body-md text-body-md text-on-surface-variant">Document Number</span>
+<span class="font-data-md text-data-md text-on-surface text-right tracking-widest">PB12883749</span>
+</div>
+<div class="flex justify-between items-center p-md">
+<span class="font-body-md text-body-md text-on-surface-variant">Expiry Date</span>
+<span class="font-data-md text-data-md text-on-surface text-right">Oct 14, 2028</span>
+</div>
+</div>
+</section>
+<!-- Security Badge -->
+<div class="mt-lg flex items-center justify-center gap-2 bg-surface-container-low rounded-full py-2 px-4 w-fit mx-auto border border-outline-variant/30">
+<span class="material-symbols-outlined text-[16px] text-secondary">encrypted</span>
+<span class="font-label-sm text-label-sm text-secondary">256-bit Secure Encryption</span>
+</div>
+</main>
+<!-- Bottom CTA Bar -->
+<div class="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-lg border-t border-surface-container-highest p-margin-mobile z-50">
+<div class="max-w-md mx-auto">
+<button class="w-full h-14 bg-[#1E7A93] hover:bg-[#155e71] active:scale-[0.98] transition-all rounded-full flex items-center justify-center gap-2 text-white shadow-lg shadow-[#1E7A93]/20">
+<span class="font-h3 text-h3">Submit for Verification</span>
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Bottom Nav Hidden on verification screens to prioritize focus as per instruction -->
+<!-- The "Destination" Rule / Relevance Check: suppressed for Transactional Flow -->
+<script>
+        // Micro-interaction for feedback
+        document.querySelector('button.bg-\[\#1E7A93\]').addEventListener('click', function() {
+            const btn = this;
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">progress_activity</span>';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            }, 1500);
+        });
+
+        // Entrance animation logic
+        window.addEventListener('DOMContentLoaded', () => {
+            const elements = document.querySelectorAll('section, div.py-lg, div.paper-card');
+            elements.forEach((el, index) => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(10px)';
+                el.style.transition = 'all 0.4s ease-out';
+                setTimeout(() => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, 100 * index);
+            });
+        });
+    </script>
+</body></html>

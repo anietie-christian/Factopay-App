@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Hanken+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "inverse-on-surface": "#f3f0f0",
+                "on-surface": "#1b1c1c",
+                "on-error-container": "#93000a",
+                "outline-variant": "#bdc8cc",
+                "on-primary-fixed-variant": "#004e5c",
+                "secondary": "#00677e",
+                "surface-tint": "#00687a",
+                "on-tertiary-fixed": "#2a1800",
+                "secondary-fixed-dim": "#82d1ed",
+                "on-secondary-fixed-variant": "#004e60",
+                "surface-container-high": "#eae8e7",
+                "tertiary": "#835400",
+                "error": "#ba1a1a",
+                "on-surface-variant": "#3e484c",
+                "inverse-surface": "#303030",
+                "tertiary-fixed-dim": "#ffb956",
+                "surface-dim": "#dcd9d9",
+                "on-primary": "#ffffff",
+                "on-primary-fixed": "#001f26",
+                "background": "#fbf9f8",
+                "primary-container": "#5fc3dc",
+                "tertiary-container": "#f0a739",
+                "surface-container": "#f0eded",
+                "on-secondary-container": "#00667d",
+                "surface": "#fbf9f8",
+                "tertiary-fixed": "#ffddb5",
+                "primary": "#00687a",
+                "on-error": "#ffffff",
+                "inverse-primary": "#71d4ed",
+                "on-tertiary-fixed-variant": "#633f00",
+                "surface-container-highest": "#e4e2e1",
+                "on-tertiary-container": "#643f00",
+                "secondary-fixed": "#b5ebff",
+                "surface-variant": "#e4e2e1",
+                "on-background": "#1b1c1c",
+                "error-container": "#ffdad6",
+                "on-secondary-fixed": "#001f28",
+                "surface-bright": "#fbf9f8",
+                "primary-fixed": "#acecff",
+                "secondary-container": "#93e2fe",
+                "surface-container-lowest": "#ffffff",
+                "on-tertiary": "#ffffff",
+                "on-secondary": "#ffffff",
+                "on-primary-container": "#004e5d",
+                "primary-fixed-dim": "#71d4ed",
+                "outline": "#6e797c",
+                "surface-container-low": "#f6f3f2"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "md": "16px",
+                "margin-mobile": "16px",
+                "sm": "8px",
+                "lg": "24px",
+                "xs": "4px",
+                "xl": "32px",
+                "unit": "4px",
+                "gutter-mobile": "12px"
+            },
+            "fontFamily": {
+                "body-lg": ["Inter"],
+                "data-md": ["Inter"],
+                "data-lg": ["Inter"],
+                "h2": ["Hanken Grotesk"],
+                "body-md": ["Inter"],
+                "h3": ["Hanken Grotesk"],
+                "label-sm": ["Inter"],
+                "h1": ["Hanken Grotesk"]
+            },
+            "fontSize": {
+                "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400"}],
+                "data-md": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                "data-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                "h2": ["22px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}],
+                "h3": ["18px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+                "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                "h1": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #E4F6FA; /* Teal100 Background token from Brand Guidance */
+            -webkit-tap-highlight-color: transparent;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .auth-card {
+            box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.04);
+        }
+        .btn-active:active {
+            transform: scale(0.98);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="antialiased text-on-surface">
+<!-- Top Navigation Anchor -->
+<header class="flex justify-between items-center px-margin-mobile h-14 w-full z-50 bg-surface fixed top-0 left-0">
+<button class="hover:opacity-80 transition-opacity active:scale-95 duration-150 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">arrow_back</span>
+</button>
+<span class="font-h2 text-h2 text-primary font-bold">FactoPay</span>
+<div class="w-6"></div> <!-- Spacer for centering -->
+</header>
+<main class="min-h-screen pt-20 pb-margin-mobile px-margin-mobile flex flex-col max-w-md mx-auto">
+<!-- Welcome Header -->
+<section class="mt-8 mb-xl">
+<h1 class="font-h1 text-h1 text-primary mb-sm">Join FactoPay</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Enter your phone number to get started with secure payments.</p>
+</section>
+<!-- Form Section -->
+<div class="flex-grow space-y-lg">
+<!-- Phone Input Group -->
+<div class="space-y-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant ml-xs">Phone Number</label>
+<div class="flex gap-sm">
+<!-- Country Selector -->
+<button class="flex items-center gap-xs px-md py-md bg-surface-container-lowest border border-outline-variant/30 rounded-xl hover:border-primary transition-colors btn-active">
+<img class="w-6 h-4 rounded-xs object-cover" data-alt="A clean, minimalist circular icon of the United States flag, styled with flat vector design and vibrant colors suitable for a modern fintech interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7_wD_xeIBgdTmk2wxGPlISU5CVjeA8p5vlAEBX5UBfo4FzUzlrDlB41Su-ZjvOsPm4B_jvpt1IVcjoBFOr7lMU1jGyNZ5z9HT41szMJxALB65ou1YK_A7exJbk4Bm0NXxRBP6AUm_Ix2db9sJJE7kApbzmclvwkDcIECFVUX4R2o5lnF_ZkGe-VMmjMUQBl3ZEKUJ4QLfY_oFPrlw9tiJCHFCV7avlJBI3PvP9fWRmds82J2a5EXKxw"/>
+<span class="font-data-md text-data-md">+1</span>
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+<!-- Phone Field -->
+<div class="flex-grow relative">
+<input class="w-full font-body-lg text-body-lg bg-surface-container-lowest border border-outline-variant/30 rounded-xl px-md py-md focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-outline-variant" placeholder="201 555 0123" type="tel"/>
+</div>
+</div>
+</div>
+<!-- Continue Button -->
+<button class="w-full h-[56px] bg-[#1E7A93] text-white font-h3 text-h3 rounded-full flex items-center justify-center btn-active transition-all shadow-sm">
+                Continue
+            </button>
+<!-- Divider -->
+<div class="relative flex items-center py-md">
+<div class="flex-grow border-t border-outline-variant"></div>
+<span class="flex-shrink mx-md font-body-md text-body-md text-outline">or</span>
+<div class="flex-grow border-t border-outline-variant"></div>
+</div>
+<!-- Social Auth Section -->
+<div class="space-y-md">
+<!-- Google -->
+<button class="w-full h-[56px] bg-surface-container-lowest border border-outline-variant/50 rounded-xl flex items-center justify-center gap-md px-md btn-active hover:bg-surface-container-low transition-colors">
+<svg class="w-5 h-5" viewbox="0 0 24 24">
+<path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+<path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+<path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"></path>
+<path d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path>
+</svg>
+<span class="font-data-lg text-data-lg text-on-surface">Continue with Google</span>
+</button>
+<!-- Apple -->
+<button class="w-full h-[56px] bg-black text-white rounded-xl flex items-center justify-center gap-md px-md btn-active">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24">
+<path d="M17.05 20.28c-.96.95-2.21 1.72-3.72 1.72-1.45 0-2.31-.85-3.72-.85-1.43 0-2.42.83-3.69.83-1.4 0-2.75-.85-3.78-2.08-2.14-2.52-2.14-6.41-.03-8.86 1.05-1.22 2.37-1.94 3.7-1.94 1.34 0 2.27.79 3.44.79 1.13 0 2.18-.81 3.59-.81 1.25 0 2.45.64 3.34 1.54-2.72 1.6-2.28 5.46.42 6.57-.56 1.44-1.29 2.76-2.25 3.73V20.28zM12.03 7.25c-.02-2.21 1.83-4.05 4.03-4.08.03 2.16-1.89 4.14-4.03 4.08z"></path>
+</svg>
+<span class="font-data-lg text-data-lg">Continue with Apple</span>
+</button>
+</div>
+</div>
+<!-- Footer / Policy -->
+<footer class="mt-xl text-center space-y-md">
+<p class="font-label-sm text-label-sm text-outline px-lg leading-relaxed">
+                By continuing, you agree to FactoPay's 
+                <a class="text-primary hover:underline" href="#">Terms of Service</a> and 
+                <a class="text-primary hover:underline" href="#">Privacy Policy</a>.
+            </p>
+<div class="h-2 w-32 bg-on-surface/5 rounded-full mx-auto mt-lg"></div> <!-- Visual indicator bar -->
+</footer>
+</main>
+<!-- Micro-interaction Script -->
+<script>
+        // Subtle ripple or activation feedback for inputs
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentElement.closest('div').classList.add('ring-primary/20');
+            });
+            input.addEventListener('blur', () => {
+                input.parentElement.closest('div').classList.remove('ring-primary/20');
+            });
+        });
+
+        // Prevention of accidental zoom on focus for iOS
+        const meta = document.querySelector('meta[name="viewport"]');
+        if (meta) {
+            meta.content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0";
+        }
+    </script>
+</body></html>
