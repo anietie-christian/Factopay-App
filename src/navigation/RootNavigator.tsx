@@ -5,6 +5,7 @@ import { MainStack } from './MainStack';
 import { useAuthStore } from '../store/authStore';
 import { TokenStore } from '../storage/tokenStore';
 import { ActivityIndicator, View } from 'react-native';
+import { GlobalNetworkBanner } from '../components/GlobalNetworkBanner';
 
 export const RootNavigator = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -34,8 +35,11 @@ export const RootNavigator = () => {
   }
 
   return (
-    <NavigationContainer>
-      {isAuthenticated ? <MainStack /> : <AuthStack />}
-    </NavigationContainer>
+    <>
+      <GlobalNetworkBanner />
+      <NavigationContainer>
+        {isAuthenticated ? <MainStack /> : <AuthStack />}
+      </NavigationContainer>
+    </>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, StyleSheet, SafeAreaView, ScrollView, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, SafeAreaView, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Typography } from '../../components/Typography';
 import { Card } from '../../components/Card';
 import { colors } from '../../theme/colors';
@@ -32,8 +32,8 @@ export const WalletDashboardScreen = ({ navigation }: any) => {
   const { data: historyData, isLoading: isLoadingHistory } = useQuery({
     queryKey: ['walletHistory'],
     queryFn: async () => {
-      // Mocking the GET /transfers endpoint
-      const response = await apiClient.get<TransferResponse[]>('/api/v1/transfers').catch(() => ({ data: [] }));
+      // Using the exact GET /wallets/ledger endpoint from the instructions
+      const response = await apiClient.get<TransferResponse[]>('/api/v1/wallets/ledger').catch(() => ({ data: [] }));
       return response.data;
     },
     enabled: (balanceData as any)?.status !== 'PROVISIONING',
@@ -87,10 +87,10 @@ export const WalletDashboardScreen = ({ navigation }: any) => {
 
         {/* Quick Actions */}
         <View style={styles.actionsGrid}>
-          <View style={styles.actionButton}>
+          <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('SendMoney')}>
             <View style={[styles.actionIcon, { backgroundColor: colors.primaryContainer }]} />
             <Typography variant="labelSm">Send</Typography>
-          </View>
+          </TouchableOpacity>
           <View style={styles.actionButton}>
             <View style={[styles.actionIcon, { backgroundColor: colors.surfaceContainerHighest }]} />
             <Typography variant="labelSm">Top-up</Typography>
