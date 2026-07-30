@@ -8,6 +8,7 @@ export const ErrorMap: Record<string, string> = {
   TRANSFER_NOT_FOUND: "We couldn't find that transfer. It may have been completed or cancelled.",
   BLOCKCHAIN_FAILED: "The blockchain network is experiencing issues. Your funds are safe, please try again later.",
   RATE_LIMIT_EXCEEDED: "You're doing that too fast! Please wait a moment and try again.",
+  RATE_LIMITED: "Too many attempts. Please try again later.",
   EMAIL_ALREADY_REGISTERED: "An account with this email already exists. Please log in.",
   PHONE_ALREADY_REGISTERED: "An account with this phone number already exists. Please log in.",
   INVALID_OTP: "The code you entered is incorrect. Please check and try again.",

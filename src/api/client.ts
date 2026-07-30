@@ -3,7 +3,7 @@ import { TokenStore } from '../storage/tokenStore';
 import { AuthTokens } from './types';
 
 // The env variable will be loaded here. For now, use a fallback if not available
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
+const API_URL = process.env.EXPO_PUBLIC_API_URL as string;
 
 export const apiClient = axios.create({
   baseURL: API_URL,
@@ -23,7 +23,7 @@ apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) =>
 
   // Idempotency-Key injection for POST methods
   if (config.method?.toLowerCase() === 'post' && !config.headers['Idempotency-Key']) {
-    config.headers['Idempotency-Key'] = Date.now().toString() + Math.random().toString(36).substring(7);
+    config.headers['Idempotency-Key'] = crypto.randomUUID();
   }
 
   return config;
@@ -47,7 +47,35 @@ const processQueue = (error: AxiosError | null, token: string | null = null) => 
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean, _rateLimitRetry?: boolean };
+
+    if (error.response?.status === 429 && !originalRequest._rateLimitRetry) {
+      const retryAfterHeader = error.response.headers['retry-after'];
+      const retryAfterSeconds = retryAfterHeader ? parseInt(retryAfterHeader, 10) : 60;
+
+      // Inject the retryAfter time into the error object for UI components
+      (error as any).retryAfter = retryAfterSeconds;
+
+      const isAuthRoute = originalRequest.url?.includes('/auth/login') || originalRequest.url?.includes('/auth/register');
+
+      if (isAuthRoute) {
+        // Do not retry automatically for auth routes. Just pass the error with the message to the UI.
+        if (error.response.data && typeof error.response.data === 'object') {
+          (error.response.data as any).message = `Too many attempts. Please try again in ${retryAfterSeconds} seconds.`;
+          (error.response.data as any).code = 'RATE_LIMITED';
+        }
+        return Promise.reject(error);
+      } else {
+        // Automatically retry for non-auth endpoints after the wait period
+        originalRequest._rateLimitRetry = true;
+        
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            resolve(apiClient(originalRequest));
+          }, retryAfterSeconds * 1000);
+        });
+      }
+    }
 
     if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/auth/refresh')) {
       if (isRefreshing) {

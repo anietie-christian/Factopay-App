@@ -1,52 +1,56 @@
 import React from 'react';
-import { View, ViewProps, StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
-import { spacing, radius } from '../theme/spacing';
+import { View, ViewProps, StyleSheet, TouchableOpacity, TouchableOpacityProps } from 'react-native';
+import { useTheme } from '../theme/theme';
 
-interface CardProps extends ViewProps {
-  variant?: 'elevated' | 'outlined' | 'flat';
+export interface CardProps extends ViewProps {
+  onPress?: () => void;
+  elevationVariant?: 'flat' | 'raised';
 }
 
-export const Card: React.FC<CardProps> = ({
-  variant = 'flat',
-  style,
-  children,
-  ...props
+export const Card: React.FC<CardProps> = ({ 
+  children, 
+  style, 
+  onPress, 
+  elevationVariant = 'flat',
+  ...props 
 }) => {
-  const containerStyle = [
-    styles.base,
-    variant === 'elevated' && styles.elevated,
-    variant === 'outlined' && styles.outlined,
-    variant === 'flat' && styles.flat,
-    style
+  const { colors, spacing, radii, elevation } = useTheme();
+
+  const cardStyle = [
+    styles.card,
+    {
+      backgroundColor: colors.surface,
+      borderRadius: radii.lg,
+      padding: spacing.md,
+      borderColor: colors.outlineVariant,
+      borderWidth: elevationVariant === 'flat' ? 1 : 0,
+      ...elevation[elevationVariant],
+    },
+    style,
   ];
 
+  if (onPress) {
+    return (
+      <TouchableOpacity 
+        style={cardStyle} 
+        onPress={onPress} 
+        activeOpacity={0.7}
+        {...(props as TouchableOpacityProps)}
+      >
+        {children}
+      </TouchableOpacity>
+    );
+  }
+
   return (
-    <View style={containerStyle} {...props}>
+    <View style={cardStyle} {...props}>
       {children}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  base: {
-    borderRadius: radius.xl,
-    padding: spacing.md,
-  },
-  elevated: {
-    backgroundColor: colors.surfaceContainerLowest,
-    shadowColor: colors.onSurface,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  outlined: {
-    backgroundColor: colors.surfaceContainerLowest,
-    borderWidth: 1,
-    borderColor: colors.outlineVariant,
-  },
-  flat: {
-    backgroundColor: 'rgba(255, 255, 255, 0.6)', // matching the code copy 2.html backdrop card
+  card: {
+    width: '100%',
   },
 });

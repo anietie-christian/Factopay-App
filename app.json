@@ -5,10 +5,15 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "scheme": "factopay",
     "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#0D9488",
+      "resizeMode": "contain"
+    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.FactopayApp"
+      "bundleIdentifier": "com.factopay.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,14 +23,16 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.FactopayApp"
+      "package": "com.factopay.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-secure-store",
-      "@sentry/react-native"
+      "@sentry/react-native",
+      "expo-font",
+      "expo-splash-screen"
     ]
   }
 }

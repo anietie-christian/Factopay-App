@@ -1,157 +1,301 @@
-import React, { useEffect } from 'react';
-import { View, StyleSheet, SafeAreaView, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import { TabParamList } from '../../navigation/types';
+import React, { useEffect, useRef } from 'react';
+import { View, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, RefreshControl, Animated, Platform } from 'react-native';
 import { Typography } from '../../components/Typography';
 import { Card } from '../../components/Card';
-import { colors } from '../../theme/colors';
-import { spacing, radius } from '../../theme/spacing';
-import { useQuery } from '@tanstack/react-query';
-import { apiClient } from '../../api/client';
-import { WalletBalanceResponse, TransferResponse } from '../../api/types';
+import { BalanceDisplay } from '../../components/BalanceDisplay';
+import { Skeleton } from '../../components/Skeleton';
+import { EmptyState } from '../../components/EmptyState';
+import { Avatar } from '../../components/Avatar';
+import { TransactionRow } from '../../components/TransactionRow';
+import { useTheme } from '../../theme/theme';
+import { MaterialIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
+import { useQuery } from '@tanstack/react-query';
+import { LinearGradient } from 'expo-linear-gradient';
+import { walletApi } from '../../api/walletApi';
+import { kycApi } from '../../api/kycApi';
+import { transferApi } from '../../api/transferApi';
+import { WalletBalanceResponse, TransferResponse } from '../../api/types';
 
-export const WalletDashboardScreen = ({ navigation }: any) => {
+type Props = CompositeScreenProps<
+  BottomTabScreenProps<TabParamList, 'WalletTab'>,
+  NativeStackScreenProps<MainStackParamList>
+>;
 
-  const { data: balanceData, isLoading: isLoadingBalance, refetch: refetchBalance, error: balanceError } = useQuery({
+export default function WalletDashboardScreen({ navigation }: Props) {
+  const { colors, spacing, radii } = useTheme();
+  
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good Morning';
+    if (hour < 17) return 'Good Afternoon';
+    return 'Good Evening';
+  };
+
+  const fadeAnim1 = useRef(new Animated.Value(0)).current;
+  const fadeAnim2 = useRef(new Animated.Value(0)).current;
+  const fadeAnim3 = useRef(new Animated.Value(0)).current;
+  const fadeAnim4 = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.stagger(150, [
+      Animated.timing(fadeAnim1, { toValue: 1, duration: 500, useNativeDriver: true }),
+      Animated.timing(fadeAnim2, { toValue: 1, duration: 500, useNativeDriver: true }),
+      Animated.timing(fadeAnim3, { toValue: 1, duration: 500, useNativeDriver: true }),
+      Animated.timing(fadeAnim4, { toValue: 1, duration: 500, useNativeDriver: true }),
+    ]).start();
+  }, [fadeAnim1, fadeAnim2, fadeAnim3, fadeAnim4]);
+
+  const { data: balanceData, isLoading: isLoadingBalance, refetch: refetchBalance, isFetching } = useQuery({
     queryKey: ['walletBalance'],
     queryFn: async () => {
       try {
-        const response = await apiClient.get<WalletBalanceResponse>('/api/v1/wallets/balance');
-        return response.data;
+        return await walletApi.getBalance();
       } catch (err: any) {
         if (err.response?.status === 404) {
-          // Treat 404 "not found" as a loading state (auto-provisioning after KYC)
           return { status: 'PROVISIONING' };
         }
         throw err;
       }
     },
-    // Poll every 3 seconds if provisioning
     refetchInterval: (query) => (query.state.data as any)?.status === 'PROVISIONING' ? 3000 : false,
   });
 
-  const { data: historyData, isLoading: isLoadingHistory } = useQuery({
+  const { data: historyData, isLoading: isLoadingHistory, refetch: refetchHistory } = useQuery({
     queryKey: ['walletHistory'],
     queryFn: async () => {
-      // Using the exact GET /wallets/ledger endpoint from the instructions
-      const response = await apiClient.get<TransferResponse[]>('/api/v1/wallets/ledger').catch(() => ({ data: [] }));
-      return response.data;
+      const response = await transferApi.listTransfers(1, 20).catch(() => ({ items: [], total: 0 }));
+      return response.items;
     },
     enabled: (balanceData as any)?.status !== 'PROVISIONING',
+  });
+
+  const { data: kycData, refetch: refetchKyc } = useQuery({
+    queryKey: ['kycStatus'],
+    queryFn: kycApi.getKycStatus,
   });
 
   useFocusEffect(
     React.useCallback(() => {
       refetchBalance();
-    }, [refetchBalance])
+      if ((balanceData as any)?.status !== 'PROVISIONING') refetchHistory();
+    }, [refetchBalance, refetchHistory, balanceData])
   );
+
+  const onRefresh = () => {
+    refetchBalance();
+    refetchHistory();
+    refetchKyc();
+  };
 
   const isProvisioning = (balanceData as any)?.status === 'PROVISIONING' || isLoadingBalance;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.header}>
-        <Typography variant="h1" color={colors.primary}>FactoPay</Typography>
-        <Typography 
-          variant="labelSm" 
-          color={colors.secondary} 
-          style={{ textDecorationLine: 'underline' }}
-          onPress={() => navigation.navigate('KycSubmit')}
-        >
-          [Dev: Run KYC]
-        </Typography>
-      </View>
-
-      <ScrollView contentContainerStyle={styles.container}>
-        
-        {/* Wallet Cards Section */}
-        <View style={styles.cardsContainer}>
-          {isProvisioning ? (
-            <Card variant="elevated" style={[styles.walletCard, styles.provisioningCard]}>
-              <ActivityIndicator size="large" color={colors.onPrimary} />
-              <Typography variant="bodyMd" color={colors.onPrimary} style={{marginTop: spacing.sm}}>
-                Provisioning Wallet...
-              </Typography>
-            </Card>
-          ) : (
-            <Card variant="elevated" style={[styles.walletCard, { backgroundColor: '#1E7A93' }]}>
-              <Typography variant="labelSm" color={colors.onPrimary}>Total Balance</Typography>
-              <Typography variant="h1" color={colors.onPrimary} style={styles.balanceText}>
-                ${(balanceData as WalletBalanceResponse)?.balance?.toFixed(2) || '0.00'}
-              </Typography>
-              <Typography variant="dataMd" color={colors.onPrimary} style={styles.currencyLabel}>
-                USD Account
-              </Typography>
-            </Card>
-          )}
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <Animated.View style={[
+        styles.header, 
+        { paddingHorizontal: spacing.marginMobile, paddingVertical: spacing.md },
+        { opacity: fadeAnim1, transform: [{ translateY: fadeAnim1.interpolate({ inputRange: [0, 1], outputRange: [-20, 0] }) }] }
+      ]}>
+        <View style={styles.headerRow}>
+          <Avatar name="Christian" size={40} />
+          <View style={[styles.headerText, { marginLeft: spacing.sm }]}>
+            <Typography variant="caption" color={colors.textSecondary}>{getGreeting()}</Typography>
+            {/* TODO: Replace with user profile firstName from GET /api/v1/users/profile */}
+            <Typography variant="h3" color={colors.text}>Christian</Typography>
+          </View>
         </View>
+        <TouchableOpacity style={styles.bellIcon} onPress={() => navigation.navigate('Notifications')}>
+          <MaterialIcons name="notifications-none" size={28} color={colors.text} />
+          <View style={[styles.notificationDot, { backgroundColor: colors.error, borderColor: colors.background }]} />
+        </TouchableOpacity>
+      </Animated.View>
+
+      <ScrollView 
+        contentContainerStyle={{ paddingBottom: spacing.xxl }}
+        refreshControl={<RefreshControl refreshing={isFetching} onRefresh={onRefresh} tintColor={colors.primary} />}
+      >
+        {(!kycData || kycData.status !== 'APPROVED' || kycData.kycTier === 'NONE') && (
+          <TouchableOpacity 
+            style={[styles.kycBanner, { backgroundColor: `${colors.warning}15`, borderColor: `${colors.warning}30` }]}
+            onPress={() => navigation.navigate('KycStatus')}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+              <MaterialIcons name="security" size={20} color={colors.warning} style={{ marginRight: spacing.sm }} />
+              <Typography variant="bodyMd" color={colors.text} style={{ flex: 1 }}>
+                Verify your identity to unlock higher transfer limits
+              </Typography>
+            </View>
+            <MaterialIcons name="chevron-right" size={20} color={colors.warning} />
+          </TouchableOpacity>
+        )}
+
+        {/* Wallet Card Section */}
+        <Animated.View style={[
+          { paddingHorizontal: spacing.marginMobile, paddingVertical: spacing.md },
+          { opacity: fadeAnim2, transform: [{ scale: fadeAnim2.interpolate({ inputRange: [0, 1], outputRange: [0.95, 1] }) }] }
+        ]}>
+          <Animated.View style={{
+            ...Platform.select({
+              ios: {
+                shadowColor: colors.primary,
+                shadowOffset: { width: 0, height: 12 },
+                shadowOpacity: 0.2,
+                shadowRadius: 20,
+              },
+              android: { elevation: 12 }
+            })
+          }}>
+            <LinearGradient
+              colors={['#0D9488', '#0F766E']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ borderRadius: radii.xl, padding: spacing.xl }}
+            >
+              <View style={styles.cardHeader}>
+                <Typography variant="labelSm" color="#FFFFFF" style={{ opacity: 0.9 }}>Total Balance</Typography>
+                <MaterialIcons name="wifi-tethering" size={24} color="#FFFFFF" style={{ opacity: 0.9 }} />
+              </View>
+              
+              {isProvisioning ? (
+                <View style={{ marginVertical: spacing.xl }}>
+                  <Skeleton height={56} width="80%" borderRadius={radii.md} />
+                </View>
+              ) : (
+                <View style={{ marginVertical: spacing.lg, alignItems: 'flex-start' }}>
+                  <BalanceDisplay 
+                    amount={(balanceData as WalletBalanceResponse)?.balance || 0} 
+                    currencyCode="USD" 
+                    label=""
+                  />
+                </View>
+              )}
+              
+              <View style={styles.cardFooter}>
+                <Typography variant="bodyMd" color="#FFFFFF" style={{ opacity: 0.9, fontWeight: '500' }}>USD Account</Typography>
+                <MaterialIcons name="credit-card" size={24} color="#FFFFFF" style={{ opacity: 0.9 }} />
+              </View>
+            </LinearGradient>
+          </Animated.View>
+        </Animated.View>
 
         {/* Quick Actions */}
-        <View style={styles.actionsGrid}>
-          <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('SendMoney')}>
-            <View style={[styles.actionIcon, { backgroundColor: colors.primaryContainer }]} />
-            <Typography variant="labelSm">Send</Typography>
+        <Animated.View style={[
+          styles.actionsGrid, 
+          { paddingHorizontal: spacing.marginMobile, marginVertical: spacing.lg },
+          { opacity: fadeAnim3, transform: [{ translateY: fadeAnim3.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }] }
+        ]}>
+          <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('SendMoney')} activeOpacity={0.7}>
+            <View style={[styles.actionIcon, { backgroundColor: '#E6F4FE' }]}>
+              <MaterialIcons name="send" size={26} color={colors.primary} />
+            </View>
+            <Typography variant="labelSm" color={colors.text} style={{ fontWeight: '600' }}>Send</Typography>
           </TouchableOpacity>
-          <View style={styles.actionButton}>
-            <View style={[styles.actionIcon, { backgroundColor: colors.surfaceContainerHighest }]} />
-            <Typography variant="labelSm">Top-up</Typography>
-          </View>
-          <View style={styles.actionButton}>
-            <View style={[styles.actionIcon, { backgroundColor: colors.tertiaryContainer }]} />
-            <Typography variant="labelSm">Rewards</Typography>
-          </View>
-        </View>
+          <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
+            <View style={[styles.actionIcon, { backgroundColor: colors.surfaceContainer }]}>
+              <MaterialIcons name="add" size={26} color={colors.text} />
+            </View>
+            <Typography variant="labelSm" color={colors.text} style={{ fontWeight: '600' }}>Top-up</Typography>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
+            <View style={[styles.actionIcon, { backgroundColor: colors.surfaceContainer }]}>
+              <MaterialIcons name="card-giftcard" size={26} color={colors.text} />
+            </View>
+            <Typography variant="labelSm" color={colors.text} style={{ fontWeight: '600' }}>Rewards</Typography>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('ProfileTab')} activeOpacity={0.7}>
+            <View style={[styles.actionIcon, { backgroundColor: colors.surfaceContainer }]}>
+              <MaterialIcons name="more-horiz" size={26} color={colors.text} />
+            </View>
+            <Typography variant="labelSm" color={colors.text} style={{ fontWeight: '600' }}>More</Typography>
+          </TouchableOpacity>
+        </Animated.View>
 
         {/* Recent Transactions */}
-        <View style={styles.historySection}>
-          <Typography variant="h3" style={{ marginBottom: spacing.md }}>Recent Activity</Typography>
+        <Animated.View style={[
+          { paddingHorizontal: spacing.marginMobile, marginTop: spacing.md },
+          { opacity: fadeAnim4, transform: [{ translateY: fadeAnim4.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }] }
+        ]}>
+          <View style={styles.historyHeader}>
+            <Typography variant="h3" color={colors.text}>Recent Activity</Typography>
+            <TouchableOpacity onPress={() => navigation.navigate('HistoryTab')}>
+              <Typography variant="labelSm" color={colors.primary}>See All</Typography>
+            </TouchableOpacity>
+          </View>
 
           {isLoadingHistory ? (
-            <ActivityIndicator />
+            <View style={{ gap: spacing.sm, marginTop: spacing.md }}>
+              <Skeleton height={72} />
+              <Skeleton height={72} />
+              <Skeleton height={72} />
+            </View>
           ) : historyData?.length === 0 ? (
-            <Card variant="outlined" style={styles.emptyState}>
-              <Typography variant="bodyMd" color={colors.onSurfaceVariant}>
-                No recent transactions
-              </Typography>
-            </Card>
+            <EmptyState 
+              iconName="receipt" 
+              title="No recent transactions" 
+              message="When you send or receive money, it will show up here."
+            />
           ) : (
-            historyData?.map((tx, index) => (
-              <Card key={index} variant="outlined" style={styles.txRow}>
-                <Typography variant="bodyMd">Transfer to {tx.destinationAddress.slice(0,6)}...</Typography>
-                <Typography variant="dataMd" color={colors.error}>-${tx.amount}</Typography>
-              </Card>
-            ))
+            <View style={{ gap: spacing.xs }}>
+              {historyData?.map((tx, index) => (
+                <TransactionRow 
+                  key={index} 
+                  transaction={tx} 
+                  onPress={() => navigation.navigate('TransactionDetail', { transferId: tx.id })} 
+                />
+              ))}
+            </View>
           )}
-        </View>
-
+        </Animated.View>
       </ScrollView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.surface },
-  header: { height: 56, paddingHorizontal: spacing.marginMobile, justifyContent: 'center' },
-  container: { paddingBottom: spacing.xl },
-  cardsContainer: { paddingHorizontal: spacing.marginMobile, paddingVertical: spacing.md },
-  walletCard: { 
-    height: 192, // h-48 equivalent
-    justifyContent: 'center', 
-    padding: spacing.lg,
+  safeArea: { flex: 1 },
+  header: { 
+    flexDirection: 'row', 
+    justifyContent: 'space-between', 
+    alignItems: 'center', 
   },
-  provisioningCard: { backgroundColor: colors.surfaceTint, alignItems: 'center' },
-  balanceText: { fontSize: 32, marginTop: spacing.xs, marginBottom: spacing.xl },
-  currencyLabel: { position: 'absolute', bottom: spacing.lg, left: spacing.lg },
+  headerRow: { flexDirection: 'row', alignItems: 'center' },
+  headerText: { justifyContent: 'center' },
+  bellIcon: { width: 40, height: 40, justifyContent: 'center', alignItems: 'flex-end' },
+  notificationDot: {
+    position: 'absolute', top: 8, right: 4,
+    width: 10, height: 10, borderRadius: 5,
+    borderWidth: 2
+  },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   actionsGrid: { 
     flexDirection: 'row', 
     justifyContent: 'space-between', 
-    paddingHorizontal: spacing.marginMobile, 
-    marginBottom: spacing.xl 
   },
-  actionButton: { alignItems: 'center' },
-  actionIcon: { width: 56, height: 56, borderRadius: radius.xl, marginBottom: spacing.xs },
-  historySection: { paddingHorizontal: spacing.marginMobile },
-  emptyState: { padding: spacing.xl, alignItems: 'center' },
-  txRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
+  actionButton: { alignItems: 'center', width: '22%' },
+  actionIcon: { 
+    width: 56, height: 56, 
+    borderRadius: 28, 
+    marginBottom: 8,
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  kycBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginHorizontal: 16,
+    marginTop: 8,
+    marginBottom: 8,
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
 });
 
-export default WalletDashboardScreen;
+

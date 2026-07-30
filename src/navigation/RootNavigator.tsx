@@ -6,11 +6,16 @@ import { useAuthStore } from '../store/authStore';
 import { TokenStore } from '../storage/tokenStore';
 import { ActivityIndicator, View } from 'react-native';
 import { GlobalNetworkBanner } from '../components/GlobalNetworkBanner';
+import { useAppLock } from '../hooks/useAppLock';
+import { AppLockScreen } from '../screens/Main/AppLockScreen';
+import { FactoPaySplash } from '../components/FactoPaySplash';
 
 export const RootNavigator = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const login = useAuthStore((state) => state.login);
-  const [isReady, setIsReady] = useState(false);
+  const [isAuthReady, setIsAuthReady] = useState(false);
+  const [isSplashFinished, setIsSplashFinished] = useState(false);
+  const { isLocked, authenticate, failedAttempts, forceLogout } = useAppLock();
 
   useEffect(() => {
     const checkToken = async () => {
@@ -20,17 +25,17 @@ export const RootNavigator = () => {
         // Assume authenticated if tokens exist. Interceptor will handle refresh if invalid.
         await login(accessToken, refreshToken);
       }
-      setIsReady(true);
+      setIsAuthReady(true);
     };
 
     checkToken();
   }, [login]);
 
-  if (!isReady) {
+  if (!isSplashFinished || !isAuthReady) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" />
-      </View>
+      <FactoPaySplash 
+        onFinish={() => setIsSplashFinished(true)} 
+      />
     );
   }
 
@@ -40,6 +45,13 @@ export const RootNavigator = () => {
       <NavigationContainer>
         {isAuthenticated ? <MainStack /> : <AuthStack />}
       </NavigationContainer>
+      {isLocked && (
+        <AppLockScreen 
+          onAuthenticate={authenticate} 
+          onLogout={forceLogout} 
+          failedAttempts={failedAttempts} 
+        />
+      )}
     </>
   );
 };

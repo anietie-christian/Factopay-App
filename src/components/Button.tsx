@@ -1,49 +1,98 @@
 import React from 'react';
-import { TouchableOpacity, StyleSheet, ActivityIndicator, TouchableOpacityProps, ViewStyle, TextStyle } from 'react-native';
+import { 
+  TouchableOpacity, 
+  TouchableOpacityProps, 
+  ActivityIndicator, 
+  StyleSheet, 
+  ViewStyle, 
+  TextStyle 
+} from 'react-native';
 import { Typography } from './Typography';
-import { colors } from '../theme/colors';
-import { spacing, radius } from '../theme/spacing';
+import { useTheme } from '../theme/theme';
+import * as Haptics from 'expo-haptics';
 
-interface ButtonProps extends TouchableOpacityProps {
+export type ButtonVariant = 'primary' | 'secondary' | 'destructive' | 'outline';
+
+export interface ButtonProps extends TouchableOpacityProps {
   title: string;
-  variant?: 'primary' | 'secondary' | 'outline' | 'text';
+  variant?: ButtonVariant;
   isLoading?: boolean;
+  textColor?: string;
 }
 
 export const Button: React.FC<ButtonProps> = ({
   title,
   variant = 'primary',
   isLoading = false,
-  style,
   disabled,
+  textColor,
+  style,
   ...props
 }) => {
-  const isPrimary = variant === 'primary';
-  const isOutline = variant === 'outline';
-  const isText = variant === 'text';
+  const { colors, spacing, radii } = useTheme();
 
-  const containerStyle: ViewStyle[] = [
-    styles.base,
-    isPrimary && styles.primaryBg,
-    isOutline && styles.outlineBg,
-    isText && styles.textBg,
-    (disabled || isLoading) && styles.disabled,
-    style as ViewStyle,
-  ];
+  const getBackgroundColor = () => {
+    if (disabled) return colors.surfaceContainer;
+    switch (variant) {
+      case 'primary': return colors.primary;
+      case 'secondary': return colors.secondary;
+      case 'destructive': return colors.error;
+      case 'outline': return 'transparent';
+    }
+  };
 
-  const textColor = isPrimary ? colors.onPrimary : colors.primary;
+  const getTextColor = () => {
+    if (textColor) return textColor;
+    if (disabled) return colors.textSecondary;
+    switch (variant) {
+      case 'primary': return colors.onPrimary;
+      case 'secondary': return colors.onSecondary;
+      case 'destructive': return colors.onPrimary;
+      case 'outline': return colors.primary;
+    }
+  };
+
+  const getBorder = () => {
+    if (variant === 'outline') {
+      return { borderWidth: 1, borderColor: disabled ? colors.outlineVariant : colors.primary };
+    }
+    return {};
+  };
+
+  const handlePress = (e: any) => {
+    if (!disabled && !isLoading) {
+      if (variant === 'destructive') {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      } else {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+    }
+    if (props.onPress) {
+      props.onPress(e);
+    }
+  };
 
   return (
     <TouchableOpacity
-      style={containerStyle}
       disabled={disabled || isLoading}
-      activeOpacity={0.8}
+      style={[
+        styles.container,
+        {
+          backgroundColor: getBackgroundColor(),
+          paddingVertical: spacing.md,
+          paddingHorizontal: spacing.xl,
+          borderRadius: radii.full,
+          ...getBorder(),
+        },
+        style
+      ]}
       {...props}
+      onPress={handlePress}
     >
       {isLoading ? (
-        <ActivityIndicator color={textColor} />
+        <ActivityIndicator color={getTextColor()} />
       ) : (
-        <Typography variant="h3" color={textColor}>
+        <Typography variant="button" color={getTextColor()} align="center">
           {title}
         </Typography>
       )}
@@ -52,28 +101,10 @@ export const Button: React.FC<ButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
-  base: {
-    height: 56, // h-14 equivalent (14 * 4 = 56)
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
+  container: {
     flexDirection: 'row',
-  },
-  primaryBg: {
-    backgroundColor: colors.primary,
-  },
-  outlineBg: {
-    backgroundColor: 'transparent',
-    borderWidth: 2,
-    borderColor: colors.primary,
-  },
-  textBg: {
-    backgroundColor: 'transparent',
-    height: 'auto',
-    paddingHorizontal: 0,
-  },
-  disabled: {
-    opacity: 0.6,
-  },
+    justifyContent: 'center',
+    alignItems: 'center',
+    minHeight: 48,
+  }
 });

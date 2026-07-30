@@ -1,24 +1,38 @@
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { MainStackParamList } from '../../navigation/types';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, StyleSheet, SafeAreaView, TouchableOpacity, TextInput, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import { Typography } from '../../components/Typography';
 import { Button } from '../../components/Button';
-import { colors } from '../../theme/colors';
-import { spacing } from '../../theme/spacing';
+import { useToast } from '../../context/ToastContext';
+import { Card } from '../../components/Card';
+import { useTheme } from '../../theme/theme';
 import { transferApi, FxQuote } from '../../api/transferApi';
-import { useFocusEffect } from '@react-navigation/native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { getFriendlyErrorMessage } from '../../utils/errorMapper';
 import { useNetInfo } from '@react-native-community/netinfo';
 
-const COUNTRIES = [
-  { id: 'EUR', name: 'Europe', flag: '🇪🇺' },
-  { id: 'GBP', name: 'UK', flag: '🇬🇧' },
-  { id: 'INR', name: 'India', flag: '🇮🇳' },
-];
+import { useQuery } from '@tanstack/react-query';
+import { walletApi } from '../../api/walletApi';
+import { WalletBalanceResponse, TransferResponse } from '../../api/types';
+import { COUNTRIES } from '../../config/corridors';
 
-export const SendMoneyScreen = ({ navigation }: any) => {
+export const SendMoneyScreen = ({ navigation, route }: NativeStackScreenProps<MainStackParamList, 'SendMoney'>) => {
+  const { colors, spacing, radii, typography } = useTheme();
+  
   const [targetCurrency, setTargetCurrency] = useState('EUR');
   const [amount, setAmount] = useState('1000');
+
+  const { data: balanceData, isLoading: isLoadingBalance } = useQuery({
+    queryKey: ['walletBalance'],
+    queryFn: async () => {
+      const response = await walletApi.getBalance();
+      return response;
+    },
+  });
+
+  const walletBalance = balanceData?.balance || 0;
+  const isInsufficientFunds = parseFloat(amount || '0') > walletBalance;
   
   const [quote, setQuote] = useState<FxQuote | null>(null);
   const [timeLeft, setTimeLeft] = useState(30);
@@ -27,7 +41,7 @@ export const SendMoneyScreen = ({ navigation }: any) => {
   const netInfo = useNetInfo();
   const isOffline = netInfo.isConnected === false;
   
-  const idempotencyKeyRef = useRef<string>(Math.random().toString(36).substring(2, 15));
+  const idempotencyKeyRef = useRef<string>(crypto.randomUUID());
 
   const fetchQuote = useCallback(async (forcedAmount?: string) => {
     const amt = parseFloat(forcedAmount !== undefined ? forcedAmount : amount);
@@ -41,16 +55,15 @@ export const SendMoneyScreen = ({ navigation }: any) => {
       const newQuote = await transferApi.getQuote('USD', targetCurrency, amt);
       setQuote(newQuote);
       setTimeLeft(30);
-      idempotencyKeyRef.current = Math.random().toString(36).substring(2, 15); // new idempotency key for new quote
+      idempotencyKeyRef.current = crypto.randomUUID();
     } catch (err: any) {
       console.error(err);
-      Alert.alert('Error', getFriendlyErrorMessage('NETWORK_ERROR'));
+      showToast(getFriendlyErrorMessage('NETWORK_ERROR'), 'error');
     } finally {
       setIsQuoting(false);
     }
   }, [amount, targetCurrency, isOffline]);
 
-  // Debounced quote fetch
   useEffect(() => {
     const handler = setTimeout(() => {
       fetchQuote();
@@ -58,7 +71,6 @@ export const SendMoneyScreen = ({ navigation }: any) => {
     return () => clearTimeout(handler);
   }, [amount, targetCurrency, fetchQuote]);
 
-  // Timer countdown
   useEffect(() => {
     if (!quote) return;
     
@@ -66,7 +78,7 @@ export const SendMoneyScreen = ({ navigation }: any) => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(interval);
-          setQuote(null); // Quote expired
+          setQuote(null);
           return 0;
         }
         return prev - 1;
@@ -78,76 +90,54 @@ export const SendMoneyScreen = ({ navigation }: any) => {
 
   const handleNext = async () => {
     if (isOffline) {
-      Alert.alert('Offline', getFriendlyErrorMessage('NETWORK_ERROR'));
+      showToast(getFriendlyErrorMessage('NETWORK_ERROR'), 'warning');
       return;
     }
-
     if (!quote) {
       Alert.alert('Quote Expired', getFriendlyErrorMessage('FX_QUOTE_EXPIRED'), [
         { text: 'Get New Quote', onPress: () => fetchQuote() }
       ]);
       return;
     }
-
     const amt = parseFloat(amount);
     if (isNaN(amt) || amt <= 0) return;
 
-    try {
-      setIsInitiating(true);
-      const res = await transferApi.initiateTransfer(
-        quote.quoteId,
-        'mock_recipient_123',
-        idempotencyKeyRef.current,
-        amt
-      );
-      
-      // Navigate to status screen
-      navigation.navigate('TransferStatus', { transferId: res.id });
-    } catch (err: any) {
-      const errorMsg = getFriendlyErrorMessage(err.message);
-      if (err.message === 'FX_QUOTE_EXPIRED') {
-        Alert.alert('Quote Expired', errorMsg, [
-          { text: 'OK', onPress: () => fetchQuote() }
-        ]);
-      } else {
-        Alert.alert('Transfer Error', errorMsg);
-      }
-    } finally {
-      setIsInitiating(false);
-    }
+    navigation.navigate('SelectRecipient', {
+      quote,
+      amount: amt.toString()
+    });
   };
 
   const receiveAmount = quote ? (parseFloat(amount || '0') * quote.rate).toFixed(2) : '0.00';
   const progressWidth = ((30 - timeLeft) / 30) * 100;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      {/* Top App Bar */}
-      <View style={styles.header}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <View style={[styles.header, { backgroundColor: colors.surface, paddingHorizontal: spacing.marginMobile }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <MaterialIcons name="arrow-back" size={24} color={colors.primary} />
+          <MaterialIcons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Typography variant="h2" color={colors.primary}>Send Money</Typography>
+        <Typography variant="h2" color={colors.text}>Send Money</Typography>
         <TouchableOpacity>
-          <MaterialIcons name="notifications-none" size={24} color={colors.primary} />
+          <MaterialIcons name="help-outline" size={24} color={colors.text} />
         </TouchableOpacity>
       </View>
 
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.container} contentContainerStyle={{ padding: spacing.marginMobile, paddingBottom: 100 }}>
         {/* Progress Indicator */}
-        <View style={styles.section}>
-          <View style={styles.stepHeader}>
+        <View style={{ marginBottom: spacing.xl }}>
+          <View style={[styles.stepHeader, { marginBottom: spacing.xs }]}>
             <Typography variant="labelSm" color={colors.primary}>STEP 1 OF 4</Typography>
-            <Typography variant="labelSm" color={colors.onSurfaceVariant}>Country & Amount</Typography>
+            <Typography variant="labelSm" color={colors.textSecondary}>Country & Amount</Typography>
           </View>
-          <View style={styles.progressBar}>
-            <View style={[styles.progressFill, { width: '25%' }]} />
+          <View style={[styles.progressBar, { backgroundColor: colors.surfaceContainer, borderRadius: radii.full }]}>
+            <View style={[styles.progressFill, { width: '25%', backgroundColor: colors.primary, borderRadius: radii.full }]} />
           </View>
         </View>
 
         {/* Destination Country */}
-        <View style={styles.section}>
-          <Typography variant="labelSm" color={colors.onSurfaceVariant} style={{ marginBottom: spacing.sm }}>
+        <View style={{ marginBottom: spacing.xl }}>
+          <Typography variant="labelSm" color={colors.textSecondary} style={{ marginBottom: spacing.sm }}>
             Destination Country
           </Typography>
           
@@ -157,14 +147,15 @@ export const SendMoneyScreen = ({ navigation }: any) => {
                 key={country.id}
                 style={[
                   styles.countryCard,
-                  targetCurrency === country.id && styles.countryCardSelected
+                  { backgroundColor: colors.surface, borderRadius: radii.lg, borderColor: colors.outlineVariant },
+                  targetCurrency === country.id && { borderColor: colors.primary, backgroundColor: `${colors.primary}0D` }
                 ]}
                 onPress={() => setTargetCurrency(country.id)}
               >
-                <Typography style={styles.flagIcon}>{country.flag}</Typography>
+                <Typography style={{ fontSize: 28, marginBottom: spacing.xs }}>{country.flag}</Typography>
                 <Typography 
                   variant="labelSm" 
-                  color={targetCurrency === country.id ? colors.onSurface : colors.onSurfaceVariant}
+                  color={targetCurrency === country.id ? colors.text : colors.textSecondary}
                 >
                   {country.name}
                 </Typography>
@@ -174,32 +165,43 @@ export const SendMoneyScreen = ({ navigation }: any) => {
         </View>
 
         {/* Amount Send */}
-        <View style={styles.amountCard}>
-          <View style={styles.amountHeader}>
-            <Typography variant="labelSm" color={colors.onSurfaceVariant}>YOU SEND</Typography>
-            <Typography variant="labelSm" color={colors.secondary}>Balance: $4,250.00</Typography>
+        <Card elevationVariant="flat" style={{ marginBottom: spacing.sm }}>
+          <View style={[styles.amountHeader, { marginBottom: spacing.xs }]}>
+            <Typography variant="labelSm" color={colors.textSecondary}>YOU SEND</Typography>
+            <Typography variant="labelSm" color={isInsufficientFunds ? colors.error : colors.primary}>
+              {isLoadingBalance ? 'Balance: ---' : `Balance: $${walletBalance.toFixed(2)}`}
+            </Typography>
           </View>
           <View style={styles.inputRow}>
-            <Typography variant="h1" color={colors.onSurface}>$</Typography>
+            <Typography variant="h1" color={colors.text}>$</Typography>
             <TextInput
-              style={styles.amountInput}
+              style={[
+                styles.amountInput, 
+                typography.h1, 
+                { color: colors.text }
+              ]}
               keyboardType="decimal-pad"
               value={amount}
               onChangeText={setAmount}
               placeholder="0.00"
               placeholderTextColor={colors.outlineVariant}
             />
-            <View style={styles.currencyBadge}>
+            <View style={[styles.currencyBadge, { backgroundColor: colors.surfaceContainer, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radii.full }]}>
               <Typography variant="labelSm">USD</Typography>
             </View>
           </View>
-        </View>
+          {isInsufficientFunds && (
+            <Typography variant="labelSm" color={colors.error} style={{ marginTop: spacing.xs }}>
+              Insufficient funds
+            </Typography>
+          )}
+        </Card>
 
         {/* FX Rate Lock Ticker */}
-        <View style={styles.tickerContainer}>
-          <View style={styles.tickerBadge}>
+        <View style={[styles.tickerContainer, { marginVertical: spacing.sm }]}>
+          <View style={[styles.tickerBadge, { backgroundColor: `${colors.primary}0D`, borderColor: `${colors.primary}1A`, borderRadius: radii.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs }]}>
             <MaterialIcons name="timer" size={16} color={colors.primary} />
-            <Typography variant="dataMd" color={colors.primary} style={styles.rateText}>
+            <Typography variant="labelSm" color={colors.primary} style={{ fontWeight: '700' }}>
               1 USD = {quote ? quote.rate.toFixed(4) : '...'} {targetCurrency}
             </Typography>
             {quote ? (
@@ -211,47 +213,50 @@ export const SendMoneyScreen = ({ navigation }: any) => {
             )}
           </View>
           {quote && (
-            <View style={styles.timerBar}>
-               <View style={[styles.timerFill, { width: `${progressWidth}%` }]} />
+            <View style={[styles.timerBar, { backgroundColor: colors.surfaceContainer, borderRadius: radii.full }]}>
+               <View style={[styles.timerFill, { width: `${progressWidth}%`, backgroundColor: colors.primary, borderRadius: radii.full }]} />
             </View>
           )}
         </View>
 
         {/* Amount Receive */}
-        <View style={styles.receiveCard}>
-          <MaterialIcons name="payments" size={40} color="rgba(0, 104, 122, 0.1)" style={styles.bgIcon} />
-          <Typography variant="labelSm" color={colors.primary} style={{ marginBottom: spacing.xs }}>
+        <Card elevationVariant="flat" style={{ backgroundColor: `${colors.success}1A`, borderColor: 'transparent', overflow: 'hidden' }}>
+          <MaterialIcons name="payments" size={40} color={`${colors.success}33`} style={styles.bgIcon} />
+          <Typography variant="labelSm" color={colors.success} style={{ marginBottom: spacing.xs }}>
             THEY RECEIVE
           </Typography>
           <View style={styles.inputRow}>
-            <Typography variant="h1" color={colors.primary}>
+            <Typography variant="h1" color={colors.success}>
               {targetCurrency === 'EUR' ? '€' : targetCurrency === 'GBP' ? '£' : '₹'}
             </Typography>
-            <Typography variant="h1" color={colors.primary} style={styles.receiveText}>
+            <Typography variant="h1" color={colors.success} style={{ flex: 1 }}>
               {isQuoting ? '...' : receiveAmount}
             </Typography>
-            <View style={[styles.currencyBadge, { backgroundColor: 'rgba(95, 195, 220, 0.3)' }]}>
-              <Typography variant="labelSm" color={colors.onPrimaryContainer}>{targetCurrency}</Typography>
+            <View style={[styles.currencyBadge, { backgroundColor: colors.success, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radii.full }]}>
+              <Typography variant="labelSm" color={colors.onPrimary}>{targetCurrency}</Typography>
             </View>
           </View>
-        </View>
+        </Card>
 
-        <View style={styles.feeInfo}>
+        <View style={[styles.feeInfo, { marginTop: spacing.xs, paddingHorizontal: spacing.sm }]}>
           <View style={{flexDirection: 'row', alignItems: 'center'}}>
-            <MaterialIcons name="bolt" size={14} color={colors.onSurfaceVariant} />
-            <Typography variant="labelSm" color={colors.onSurfaceVariant}>Usually arrives in 5 minutes</Typography>
+            <MaterialIcons name="bolt" size={14} color={colors.textSecondary} />
+            <Typography variant="labelSm" color={colors.textSecondary}>Usually arrives in 5 minutes</Typography>
           </View>
-          <Typography variant="labelSm" color={colors.onSurfaceVariant}>Fee: $1.99</Typography>
+          {/* TODO: Remove fallback $1.99 when backend fully supports fee estimation in quotes */}
+          <Typography variant="labelSm" color={colors.textSecondary}>
+            Fee: ${quote?.fee !== undefined ? quote.fee.toFixed(2) : '1.99'}
+          </Typography>
         </View>
       </ScrollView>
 
       {/* Fixed Bottom CTA */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { padding: spacing.marginMobile, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.outlineVariant }]}>
         <Button 
           title={!quote ? "Get Quote" : "Next"} 
           onPress={!quote ? () => fetchQuote() : handleNext} 
           isLoading={isInitiating}
-          disabled={isInitiating || isQuoting || !amount}
+          disabled={isInitiating || isQuoting || !amount || isInsufficientFunds}
         />
       </View>
     </SafeAreaView>
@@ -259,102 +264,56 @@ export const SendMoneyScreen = ({ navigation }: any) => {
 };
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.background },
+  safeArea: { flex: 1 },
   header: { 
     height: 56, 
     flexDirection: 'row', 
     alignItems: 'center', 
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.marginMobile,
-    backgroundColor: colors.surface
   },
   container: { flex: 1 },
-  content: { padding: spacing.marginMobile, paddingBottom: 100 },
-  section: { marginBottom: spacing.xl },
-  stepHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.xs },
-  progressBar: { height: 4, backgroundColor: colors.surfaceContainer, borderRadius: 2, overflow: 'hidden' },
-  progressFill: { height: '100%', backgroundColor: colors.primary },
+  stepHeader: { flexDirection: 'row', justifyContent: 'space-between' },
+  progressBar: { height: 4, overflow: 'hidden' },
+  progressFill: { height: '100%' },
   
-  countriesGrid: { flexDirection: 'row', gap: spacing.sm, justifyContent: 'space-between' },
+  countriesGrid: { flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
   countryCard: { 
     flex: 1, 
-    padding: spacing.md, 
+    padding: 16, 
     alignItems: 'center', 
-    backgroundColor: colors.surfaceContainerLowest,
     borderWidth: 1,
-    borderColor: 'rgba(110, 121, 124, 0.2)', // outline/20
-    borderRadius: 12,
   },
-  countryCardSelected: {
-    borderColor: colors.primary,
-    borderWidth: 2,
-    backgroundColor: 'rgba(0, 104, 122, 0.05)',
-  },
-  flagIcon: { fontSize: 28, marginBottom: spacing.xs },
   
-  amountCard: {
-    backgroundColor: colors.surfaceContainerLowest,
-    padding: spacing.md,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(110, 121, 124, 0.1)',
-  },
-  amountHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.xs },
-  inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  amountHeader: { flexDirection: 'row', justifyContent: 'space-between' },
+  inputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   amountInput: {
     flex: 1,
-    fontFamily: 'Hanken Grotesk', // Matches h1
-    fontSize: 28,
-    fontWeight: '700',
-    color: colors.onSurface,
     padding: 0,
   },
   currencyBadge: {
-    backgroundColor: colors.surfaceContainer,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
   },
   
-  tickerContainer: { alignItems: 'center', paddingVertical: spacing.xs, marginVertical: spacing.sm },
+  tickerContainer: { alignItems: 'center' },
   tickerBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 104, 122, 0.05)',
-    paddingHorizontal: spacing.md,
-    paddingVertical: 8,
-    borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(0, 104, 122, 0.1)',
-    gap: spacing.sm,
+    gap: 8,
   },
-  rateText: { fontWeight: '700' },
-  timerBar: { width: 150, height: 2, backgroundColor: colors.surfaceContainer, marginTop: 4, borderRadius: 1 },
-  timerFill: { height: '100%', backgroundColor: colors.primary },
+  timerBar: { width: 150, height: 2, marginTop: 4 },
+  timerFill: { height: '100%' },
 
-  receiveCard: {
-    backgroundColor: 'rgba(95, 195, 220, 0.1)',
-    padding: spacing.md,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 104, 122, 0.1)',
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  receiveText: { flex: 1 },
   bgIcon: { position: 'absolute', top: -5, right: -5, transform: [{ rotate: '-12deg' }] },
   
-  feeInfo: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.sm, marginTop: spacing.xs },
+  feeInfo: { flexDirection: 'row', justifyContent: 'space-between' },
   
   footer: { 
     position: 'absolute', 
     bottom: 0, 
     left: 0, 
     right: 0, 
-    padding: spacing.marginMobile, 
-    backgroundColor: 'rgba(251, 249, 248, 0.9)', 
   },
 });
 

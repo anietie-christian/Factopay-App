@@ -1,159 +1,192 @@
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { MainStackParamList } from '../../navigation/types';
 import React from 'react';
-import { View, StyleSheet, SafeAreaView, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, SafeAreaView, ActivityIndicator, ScrollView } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
 import { Typography } from '../../components/Typography';
 import { Button } from '../../components/Button';
+import { StatusBadge, StatusType } from '../../components/StatusBadge';
 import { Card } from '../../components/Card';
-import { colors } from '../../theme/colors';
-import { spacing } from '../../theme/spacing';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { apiClient } from '../../api/client';
-import { KycStatusResponse, KycSubmitRequest } from '../../api/types';
-import { useFocusEffect } from '@react-navigation/native';
+import { useTheme } from '../../theme/theme';
+import { MaterialIcons } from '@expo/vector-icons';
+import { kycApi } from '../../api/kycApi';
 
-export const KycStatusScreen = ({ navigation }: any) => {
-  const { data, isLoading, refetch } = useQuery({
+export const KycStatusScreen = ({ navigation, route }: NativeStackScreenProps<MainStackParamList, 'KycStatus'>) => {
+  const { colors, spacing, radii } = useTheme();
+
+  const { data: statusData, isLoading, isError } = useQuery({
     queryKey: ['kycStatus'],
-    queryFn: async () => {
-      // Mocking 404 to return a mock response since backend is mocked for these endpoints
-      try {
-        const response = await apiClient.get<KycStatusResponse>('/api/v1/kyc/status');
-        return response.data;
-      } catch (err: any) {
-        if (err.response?.status === 404) {
-          return { status: 'PENDING' } as KycStatusResponse;
-        }
-        throw err;
-      }
-    },
-    refetchInterval: (query) => {
-      return query.state.data?.status === 'PENDING' ? 3000 : false;
+    queryFn: kycApi.getKycStatus,
+    retry: 1,
+  });
+
+  const getStatusProps = (): { type: StatusType, title: string, message: string, icon: keyof typeof MaterialIcons.glyphMap } => {
+    switch (statusData?.status) {
+      case 'APPROVED':
+        return { type: 'success', title: 'Identity Verified', message: 'Your account is verified. Review your limits below.', icon: 'verified' };
+      case 'PENDING':
+        return { type: 'warning', title: 'Verification in Progress', message: 'We are reviewing your documents. This usually takes 5-10 minutes.', icon: 'hourglass-empty' };
+      case 'REJECTED':
+        return { type: 'error', title: 'Verification Failed', message: 'We could not verify your identity. Please resubmit your documents.', icon: 'error-outline' };
+      default:
+        return { type: 'warning', title: 'Action Required', message: 'Please verify your identity to unlock higher limits.', icon: 'info-outline' };
     }
-  });
-
-  // Re-fetch on screen focus
-  useFocusEffect(
-    React.useCallback(() => {
-      refetch();
-    }, [refetch])
-  );
-
-  const resubmitMutation = useMutation({
-    mutationFn: (data: KycSubmitRequest) => apiClient.post('/api/v1/kyc/submit', data),
-    onSuccess: () => refetch(),
-  });
-
-  const handleResubmit = () => {
-    // Workaround: Re-calling POST /kyc/submit again for resubmission as backend lacks dedicated endpoint
-    resubmitMutation.mutate({ documentId: 'retry_doc', selfieId: 'retry_selfie' });
   };
 
-  const status = data?.status || 'PENDING';
+  const getUpgradeMessage = () => {
+    switch (statusData?.kycTier) {
+      case 'NONE':
+      case 'TIER_1':
+        return "Upload government ID to increase your limit to $10,000/month";
+      case 'TIER_2':
+        return "Upload proof of address to increase your limit to $50,000/month";
+      case 'TIER_3':
+        return "You have reached the maximum verification tier!";
+      default:
+        return "Complete verification to unlock higher limits.";
+    }
+  };
+
+  const formatCurrency = (val: number) => {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val);
+  };
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const kycStatus = isError ? 'NOT_STARTED' : statusData?.status || 'NOT_STARTED';
+  const props = getStatusProps();
+  const limits = statusData?.limits;
+  const usage = statusData?.usage;
+  const kycTier = statusData?.kycTier || 'NONE';
+
+  // Calculate progress
+  const monthlyUsed = usage?.monthlyUsed || 0;
+  const monthlyLimit = limits?.monthly || 100; // Default small fallback if no limit
+  const progressPercent = Math.min((monthlyUsed / monthlyLimit) * 100, 100);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        
-        {isLoading ? (
-          <ActivityIndicator size="large" color={colors.primary} />
-        ) : (
-          <View style={styles.content}>
-            
-            {status === 'PENDING' && (
-              <View style={styles.centerContainer}>
-                <View style={styles.spinnerContainer}>
-                  <ActivityIndicator size="large" color={colors.primary} />
-                </View>
-                <Typography variant="h1" color={colors.onSurface} style={styles.title}>
-                  Verifying your documents
-                </Typography>
-                <Typography variant="bodyLg" color={colors.onSurfaceVariant} style={styles.subtitle}>
-                  This usually takes less than 2 minutes. We'll notify you the moment it's complete.
-                </Typography>
-                
-                <Card variant="outlined" style={styles.statusCard}>
-                  <Typography variant="labelSm">Identity Check</Typography>
-                  <Typography variant="bodyMd" color={colors.onSurfaceVariant}>Information received</Typography>
-                </Card>
-              </View>
-            )}
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <View style={[styles.header, { backgroundColor: colors.surface, paddingHorizontal: spacing.marginMobile }]}>
+        <View style={{ width: 24 }} />
+        <Typography variant="h2" color={colors.text}>KYC Status</Typography>
+        <View style={{ width: 24 }} />
+      </View>
 
-            {status === 'APPROVED' && (
-              <View style={styles.centerContainer}>
-                <View style={styles.successIcon}>
-                  <Typography variant="h1" color={colors.primary}>✓</Typography>
-                </View>
-                <Typography variant="h1" color={colors.onSurface} style={styles.title}>
-                  Verification Approved!
-                </Typography>
-                <Typography variant="bodyLg" color={colors.onSurfaceVariant} style={styles.subtitle}>
-                  Your account is now fully unlocked.
+      <ScrollView contentContainerStyle={[styles.container, { padding: spacing.marginMobile }]}>
+        <View style={styles.content}>
+          <MaterialIcons name={props.icon} size={64} color={colors.primary} style={{ marginBottom: spacing.lg }} />
+          <Typography variant="h1" color={colors.text} style={{ textAlign: 'center', marginBottom: spacing.md }}>
+            {props.title}
+          </Typography>
+          <Typography variant="bodyLg" color={colors.textSecondary} style={{ textAlign: 'center', marginBottom: spacing.xl }}>
+            {props.message}
+          </Typography>
+          
+          <StatusBadge status={(props as any).type} label={kycStatus as string} />
+        </View>
+
+        {/* Limits & Tier Card */}
+        <Card elevationVariant="raised" style={{ padding: spacing.lg, marginVertical: spacing.xl }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.lg }}>
+            <Typography variant="h3" color={colors.text}>Current Tier</Typography>
+            <View style={[styles.tierBadge, { backgroundColor: `${colors.primary}20`, borderRadius: radii.sm }]}>
+              <Typography variant="labelSm" color={colors.primary}>{kycTier.replace('_', ' ')}</Typography>
+            </View>
+          </View>
+
+          {limits && usage && (
+            <View style={{ marginBottom: spacing.md }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm }}>
+                <Typography variant="bodyMd" color={colors.textSecondary}>Monthly Usage</Typography>
+                <Typography variant="bodyMd" color={colors.text}>
+                  <Typography variant="bodyMd" color={colors.primary}>{formatCurrency(monthlyUsed)}</Typography> / {formatCurrency(monthlyLimit)}
                 </Typography>
               </View>
-            )}
 
-            {status === 'REJECTED' && (
-              <View style={styles.centerContainer}>
-                <View style={styles.errorIcon}>
-                  <Typography variant="h1" color={colors.error}>!</Typography>
-                </View>
-                <Typography variant="h1" color={colors.onSurface} style={styles.title}>
-                  Verification Failed
-                </Typography>
-                <Typography variant="bodyLg" color={colors.onSurfaceVariant} style={styles.subtitle}>
-                  {data?.rejectionReason || 'The submitted documents were unclear. Please try again.'}
-                </Typography>
-                
-                <Button 
-                  title="Try Again" 
-                  onPress={handleResubmit} 
-                  isLoading={resubmitMutation.isPending}
-                  style={{marginTop: spacing.xl, width: '100%'}}
+              {/* Progress Bar Container */}
+              <View style={[styles.progressContainer, { backgroundColor: colors.surfaceContainer, borderRadius: radii.full }]}>
+                {/* Progress Fill */}
+                <View 
+                  style={[
+                    styles.progressFill, 
+                    { 
+                      backgroundColor: progressPercent >= 90 ? colors.error : colors.primary,
+                      borderRadius: radii.full,
+                      width: `${progressPercent}%` 
+                    }
+                  ]} 
                 />
               </View>
-            )}
+            </View>
+          )}
 
-          </View>
-        )}
+          {kycTier !== 'TIER_3' && (
+            <View style={[styles.upgradeBox, { backgroundColor: `${colors.secondary}10`, borderRadius: radii.md, padding: spacing.md, marginTop: spacing.md }]}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs }}>
+                <MaterialIcons name="trending-up" size={20} color={colors.secondary} style={{ marginRight: 8 }} />
+                <Typography variant="h3" color={colors.secondary}>Upgrade Available</Typography>
+              </View>
+              <Typography variant="bodyMd" color={colors.textSecondary}>
+                {getUpgradeMessage()}
+              </Typography>
+            </View>
+          )}
+        </Card>
 
         <View style={styles.footer}>
-          <Button 
-            title={status === 'APPROVED' ? "Continue to Wallet" : "Back to Home"}
-            variant="outline"
-            onPress={() => navigation.navigate('Home')} 
-          />
+          {(kycStatus === 'NOT_STARTED' || kycStatus === 'REJECTED' || (kycStatus === 'APPROVED' && kycTier !== 'TIER_3')) ? (
+            <Button 
+              title={kycStatus === 'APPROVED' ? "Upgrade Tier" : "Start Verification"} 
+              onPress={() => navigation.navigate('KycIntro')}
+            />
+          ) : (
+            <Button 
+              title="Return to Dashboard" 
+              variant="outline"
+              onPress={() => navigation.navigate('Tabs')}
+            />
+          )}
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.surface },
-  container: { flex: 1 },
-  content: { flex: 1, padding: spacing.marginMobile, justifyContent: 'center' },
-  centerContainer: { alignItems: 'center' },
-  spinnerContainer: {
-    width: 120, height: 120, borderRadius: 60,
-    backgroundColor: 'rgba(228, 246, 250, 0.5)',
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: spacing.xl,
+  safeArea: { flex: 1 },
+  header: { 
+    height: 56, 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    justifyContent: 'space-between',
   },
-  successIcon: {
-    width: 100, height: 100, borderRadius: 50,
-    backgroundColor: colors.primaryContainer,
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: spacing.xl,
+  container: { flexGrow: 1, justifyContent: 'space-between' },
+  content: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  tierBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
-  errorIcon: {
-    width: 100, height: 100, borderRadius: 50,
-    backgroundColor: colors.errorContainer,
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: spacing.xl,
+  progressContainer: {
+    height: 8,
+    width: '100%',
+    overflow: 'hidden',
   },
-  title: { textAlign: 'center' },
-  subtitle: { textAlign: 'center', marginTop: spacing.sm, maxWidth: 280 },
-  statusCard: { width: '100%', marginTop: spacing.xl },
-  footer: { padding: spacing.marginMobile },
+  progressFill: {
+    height: '100%',
+  },
+  upgradeBox: {
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  footer: { width: '100%', marginTop: 24 }
 });
 
 export default KycStatusScreen;

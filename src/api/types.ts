@@ -62,8 +62,18 @@ export interface KycSubmitRequest {
 }
 
 export interface KycStatusResponse {
-  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  status: 'NOT_STARTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
   rejectionReason?: string;
+  kycTier?: 'NONE' | 'TIER_1' | 'TIER_2' | 'TIER_3';
+  limits?: {
+    daily: number;
+    monthly: number;
+    perTransaction: number;
+  };
+  usage?: {
+    dailyUsed: number;
+    monthlyUsed: number;
+  };
 }
 
 // -- Wallet DTOs --
@@ -95,12 +105,42 @@ export interface TransferInitiateRequest {
 
 export interface TransferResponse {
   id: string;
-  status: TransferStatus;
+  userId: string;
   amount: number;
-  currency: string;
-  destinationAddress: string;
+  sourceCurrency: string;
+  targetCurrency: string;
+  feeAmount: number;
+  corridor: string;
+  status: TransferStatus;
+  recipientId: string;
+  fxQuoteId: string | null;
+  failureReason: string | null;
+  completedAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface Recipient {
+  id: string;
+  userId: string;
+  name: string;
+  accountNumber: string;
+  bankName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuthSession {
+  id: string;
+  ipAddress: string;
+  userAgent: string | null;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface LoginResponse extends AuthTokens {
+  mfaRequired?: boolean;
+  mfaToken?: string;
 }
 
 export interface TransferStatusResponse {

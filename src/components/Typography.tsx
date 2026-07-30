@@ -1,24 +1,43 @@
 import React from 'react';
 import { Text, TextProps, StyleSheet } from 'react-native';
-import { typography } from '../theme/typography';
-import { colors } from '../theme/colors';
+import { useTheme } from '../theme/theme';
 
-interface TypographyProps extends TextProps {
-  variant?: keyof typeof typography;
+export type TypographyVariant = 
+  | 'heroBalance' 
+  | 'h1' 
+  | 'h2' 
+  | 'h3' 
+  | 'bodyLg' 
+  | 'bodyMd' 
+  | 'caption' 
+  | 'labelSm' 
+  | 'button';
+
+export interface TypographyProps extends TextProps {
+  variant?: TypographyVariant;
   color?: string;
+  align?: 'auto' | 'left' | 'right' | 'center' | 'justify';
 }
 
 export const Typography: React.FC<TypographyProps> = ({
   variant = 'bodyMd',
-  color = colors.onSurface,
+  color,
+  align = 'auto',
   style,
   children,
   ...props
 }) => {
-  const textStyle = typography[variant];
+  const { colors, typography } = useTheme();
 
   return (
-    <Text style={[textStyle, { color }, style]} {...props}>
+    <Text
+      style={[
+        typography[variant],
+        { color: color || colors.text, textAlign: align },
+        style,
+      ]}
+      {...props}
+    >
       {children}
     </Text>
   );

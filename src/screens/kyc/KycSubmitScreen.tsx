@@ -1,15 +1,17 @@
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { MainStackParamList } from '../../navigation/types';
 import React, { useState } from 'react';
 import { View, StyleSheet, SafeAreaView } from 'react-native';
 import { Typography } from '../../components/Typography';
 import { Input } from '../../components/Input';
 import { Button } from '../../components/Button';
-import { colors } from '../../theme/colors';
-import { spacing } from '../../theme/spacing';
+import { useTheme } from '../../theme/theme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../api/client';
 import { KycSubmitRequest } from '../../api/types';
 
-export const KycSubmitScreen = ({ navigation }: any) => {
+export const KycSubmitScreen = ({ navigation, route }: NativeStackScreenProps<MainStackParamList, 'KycSubmit'>) => {
+  const { colors, spacing } = useTheme();
   const queryClient = useQueryClient();
   const [documentId, setDocumentId] = useState('doc_mock_123');
   const [selfieId, setSelfieId] = useState('selfie_mock_456');
@@ -31,11 +33,11 @@ export const KycSubmitScreen = ({ navigation }: any) => {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <View style={styles.header}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.surface }]}>
+      <View style={[styles.container, { padding: spacing.marginMobile }]}>
+        <View style={[styles.header, { marginBottom: spacing.xl }]}>
           <Typography variant="h2" color={colors.primary}>Identity Verification</Typography>
-          <Typography variant="bodyLg" color={colors.onSurfaceVariant} style={styles.subtitle}>
+          <Typography variant="bodyLg" color={colors.textSecondary} style={[styles.subtitle, { marginTop: spacing.sm }]}>
             Please submit your ID and a selfie to unlock all features.
           </Typography>
         </View>
@@ -59,12 +61,12 @@ export const KycSubmitScreen = ({ navigation }: any) => {
             title="Submit Verification" 
             onPress={onSubmit} 
             isLoading={mutation.isPending}
-            style={styles.submitButton}
+            style={{ marginTop: spacing.md, marginBottom: spacing.lg }}
           />
           <Button 
             title="Skip for now" 
-            variant="text"
-            onPress={() => navigation.navigate('Home')} 
+            variant="outline"
+            onPress={() => navigation.navigate('Tabs')} 
           />
         </View>
       </View>
@@ -73,12 +75,11 @@ export const KycSubmitScreen = ({ navigation }: any) => {
 };
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.surface },
-  container: { flex: 1, padding: spacing.marginMobile, justifyContent: 'center' },
-  header: { marginBottom: spacing.xl, alignItems: 'center' },
-  subtitle: { marginTop: spacing.sm, textAlign: 'center' },
+  safeArea: { flex: 1 },
+  container: { flex: 1, justifyContent: 'center' },
+  header: { alignItems: 'center' },
+  subtitle: { textAlign: 'center' },
   form: { width: '100%' },
-  submitButton: { marginTop: spacing.md, marginBottom: spacing.lg },
 });
 
 export default KycSubmitScreen;

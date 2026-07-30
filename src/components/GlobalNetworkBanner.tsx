@@ -1,14 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { View, StyleSheet, Animated } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { Typography } from './Typography';
 import { MaterialIcons } from '@expo/vector-icons';
-import { colors } from '../theme/colors';
-import { spacing } from '../theme/spacing';
+import { useTheme } from '../theme/theme';
 
 export const GlobalNetworkBanner = () => {
+  const { colors, spacing } = useTheme();
+  const styles = getStyles(colors, spacing);
   const [isConnected, setIsConnected] = useState<boolean | null>(true);
-  const translateY = new Animated.Value(-100);
+  const translateY = useRef(new Animated.Value(-100)).current;
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
@@ -40,12 +41,12 @@ export const GlobalNetworkBanner = () => {
 
   return (
     <Animated.View style={[styles.container, { transform: [{ translateY }] }]}>
-      <MaterialIcons name="cloud-off" size={20} color={colors.onErrorContainer} />
+      <MaterialIcons name="cloud-off" size={20} color={colors.error} />
       <View style={styles.textContainer}>
-        <Typography variant="labelSm" color={colors.onErrorContainer} style={{ fontWeight: 'bold' }}>
+        <Typography variant="labelSm" color={colors.error} style={{ fontWeight: 'bold' }}>
           No Internet Connection
         </Typography>
-        <Typography variant="labelSm" color={colors.onErrorContainer} style={{ marginTop: 2 }}>
+        <Typography variant="labelSm" color={colors.error} style={{ marginTop: 2 }}>
           You're offline. Some features are unavailable.
         </Typography>
       </View>
@@ -53,7 +54,7 @@ export const GlobalNetworkBanner = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: any, spacing: any) => StyleSheet.create({
   container: {
     position: 'absolute',
     top: 0,

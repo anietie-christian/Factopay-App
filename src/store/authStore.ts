@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { TokenStore } from '../storage/tokenStore';
-import { apiClient } from '../api/client';
+import { authApi } from '../api/authApi';
+import { queryClient } from '../lib/queryClient';
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -21,24 +22,35 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   logout: async () => {
     try {
-      // Optional: notify backend
-      await apiClient.post('/api/v1/auth/logout');
+      const refreshToken = await TokenStore.getRefreshToken();
+      if (refreshToken) {
+        try {
+          await authApi.logout(refreshToken);
+        } catch (e) {
+          console.warn('Backend logout failed', e);
+        }
+      }
     } catch (e) {
       console.error('Logout failed', e);
     } finally {
       await TokenStore.clearTokens();
+      queryClient.clear();
       set({ isAuthenticated: false, user: null });
     }
   },
 
   logoutAll: async () => {
     try {
-      // Notify backend to invalidate all sessions
-      await apiClient.post('/api/v1/auth/logout-all');
+      try {
+        await authApi.logoutAll();
+      } catch (e) {
+        console.warn('Backend logout-all failed', e);
+      }
     } catch (e) {
       console.error('Logout all failed', e);
     } finally {
       await TokenStore.clearTokens();
+      queryClient.clear();
       set({ isAuthenticated: false, user: null });
     }
   },
